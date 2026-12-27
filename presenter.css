@@ -99,3 +99,14 @@
   }
   #presenterDock { width: 98px }
 }
+
+#presenterCountdown {
+  padding: 2px 12px;
+  color: #fff;
+  background: #10233ff5;
+  border: 1px solid #d4a64e;
+  border-radius: 1rem;
+  font: 600 15px/1.35 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  pointer-events: auto;
+}

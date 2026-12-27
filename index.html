@@ -139,7 +139,7 @@
       background: #FFFFFF;
     }
   </style>
-<link rel="stylesheet" href="presenter.css?v=4" />
+<link rel="stylesheet" href="presenter.css?v=5" />
 </head>
 <body class="flex h-screen w-screen overflow-hidden select-none">
 
@@ -987,6 +987,7 @@
 <div class="presenter-portrait"><img src="images/presenter-avatar.png" draggable="false" alt="ภาพการ์ตูนผู้บรรยาย บัณฑิต หอมเกษ">
 <div id="presenterLipSprite" aria-hidden="true"><span></span></div></div>
 </div><div id="presenterControls"><button class="presenter-only-icon" id="presenterReplay" type="button" title="เริ่มใหม่ตั้งแต่สไลด์แรก" aria-label="เริ่มใหม่ตั้งแต่สไลด์แรก">↻</button><button class="presenter-only-icon" id="presenterPlay" type="button" title="เล่นบรรยายต่อเนื่อง" aria-label="เล่นบรรยายต่อเนื่อง">▶</button><button class="presenter-only-icon" id="presenterHide" type="button" title="ซ่อนตัวการ์ตูน (เสียงยังเล่นต่อ)" aria-label="ซ่อนตัวการ์ตูน">×</button></div>
+<time id="presenterCountdown" aria-label="เวลาที่เหลือจนจบการนำเสนอ" title="เวลาที่เหลือจนจบการนำเสนอ"></time>
 <span id="presenterStatus" role="status" aria-live="polite"></span><audio id="presenterAudio" preload="auto"></audio></div>
 </main>
 
@@ -1045,7 +1046,7 @@
   </div>
 
   <script src="narration/presenter-data.js?v=4"></script>
-  <script src="presenter.js?v=4"></script>
+  <script src="presenter.js?v=5"></script>
   <script>
     const SLIDES_META = [
       {
