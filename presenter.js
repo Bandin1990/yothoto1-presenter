@@ -19,11 +19,53 @@ const Presenter=(()=>{
  function clear(){if(advanceTimer)clearTimeout(advanceTimer);advanceTimer=null;if(autoplayTimer)clearTimeout(autoplayTimer);autoplayTimer=null;cancelAnimationFrame(raf);serial++;if(fallbackUtter){try{window.speechSynthesis.cancel()}catch(e){}fallbackUtter=null}}
  function refresh(i){active=i;finished=false;mark('สไลด์ '+(i+1)+' จาก '+totalSlides)}
  function stop(){clear();if(audio){audio.pause();if(loadedSlide!==currentSlide){loadedSlide=-1;pausedSlide=-1;try{audio.currentTime=0}catch(e){}}}animate(false)}
- function end(i,id){if(id!==serial)return;animate(false);if(voiceEnabled&&autoplayActive&&currentSlide===i){if(i<totalSlides-1){advanceTimer=setTimeout(()=>{if(serial===id&&voiceEnabled&&autoplayActive)goToSlide(i+1)},650)}else{finished=true;pausedSlide=-1;flags(false);mark('จบการบรรยายทั้ง 12 สไลด์')}}}
+ function end(i,id){if(id!==serial)return;document.querySelector('.narrated')?.classList.remove('narrated');animate(false);if(voiceEnabled&&autoplayActive&&currentSlide===i){if(i<totalSlides-1){advanceTimer=setTimeout(()=>{if(serial===id&&voiceEnabled&&autoplayActive)goToSlide(i+1)},650)}else{finished=true;pausedSlide=-1;flags(false);mark('จบการบรรยายทั้ง 12 สไลด์')}}}
+ const highlights = {
+   cover: 'h1, .grid, p.delay-3',
+   stats: '.grid > div',
+   goals: '.grid.delay-2 > div',
+   parts: '.flex.flex-wrap > span',
+   topics: '.grid .card-elevated',
+   lessons: '.card-elevated',
+   mechanisms: '#brightArchPane .grid > div',
+   summary: '.space-y-4 > div'
+ };
+ let nextCue = 0;
+ function followNarration(track, time){
+   const cues = track.cues || [];
+   if(nextCue >= cues.length || time < cues[nextCue][0]) return;
+   const panel = document.querySelector('.slide-panel.active');
+   while(nextCue < cues.length && cues[nextCue][0] <= time){
+     const [, target, index] = cues[nextCue++];
+     panel.querySelector('.narrated')?.classList.remove('narrated');
+     if(index === undefined){
+       document.getElementById(target).click();
+       continue;
+     }
+     if(target === '#visitTabs' && visitCardsView.classList.contains('hidden')) visitViewCardsBtn.click();
+     if(target === '#groupTabs' && groupExplorerWrap.classList.contains('hidden')) groupViewExplorerBtn.click();
+     const item = panel.querySelectorAll(highlights[target] || target+' > *')[index];
+     if(!item) continue;
+     if(item.matches('button')) item.click();
+     else item.classList.add('narrated');
+     const detail = panel.querySelector({
+       '#pillarList':'#pillarDetailCard', '#visitTabs':'#visitDetailBox',
+       '#groupTabs':'#groupDetailPanel', '#roadmapStepsBar':'#roadmapStepDetail'
+     }[target] || '.narrated');
+     if(detail){
+       const viewport = panel.getBoundingClientRect();
+       const box = detail.getBoundingClientRect();
+       if(box.bottom > viewport.bottom || box.top < viewport.top){
+         panel.scrollTo({top:panel.scrollTop+box.top-viewport.top-20,behavior:'smooth'});
+       }
+     }
+   }
+ }
  function tick(id){
    if(id!==serial||audio.paused||audio.ended)return;
    const track=data()[loadedSlide];
    if(!track)return;
+   followNarration(track,audio.currentTime);
    const sample=audio.currentTime*(track.mouthHz||20);
    const index=Math.floor(sample), mix=sample-index;
    const target=(track.mouth[index]||0)*(1-mix)+(track.mouth[index+1]||0)*mix;
@@ -37,8 +79,8 @@ const Presenter=(()=>{
  }
  function fail(i,id){if(id!==serial)return;animate(false);flags(false);mark('ไม่สามารถเล่นเสียงได้ โปรดแตกไฟล์ ZIP ให้ครบและกดเล่นอีกครั้ง')}
  function playSlide(i,resume=false){if(!voiceEnabled||!autoplayActive)return;clear();active=i;audio.pause();animate(false);const d=data()[i],id=serial;if(!d){flags(false);return}const reuse=resume&&loadedSlide===i&&!audio.ended&&audio.src;
- if(!reuse){audio.src='narration/'+d.file;loadedSlide=i;pausedSlide=-1;try{audio.currentTime=0}catch(e){}}
- audio.playbackRate=VOICE_RATES[voiceRateIdx];audio.onplaying=()=>{if(id!==serial)return;started=true;animate(true);mark('กำลังบรรยายสไลด์ '+(i+1));cancelAnimationFrame(raf);tick(id)};audio.onended=()=>end(i,id);audio.onerror=()=>fail(i,id);
+ if(!reuse){nextCue=0;document.querySelector('.narrated')?.classList.remove('narrated');audio.src='narration/'+d.file+'?v=4';loadedSlide=i;pausedSlide=-1;try{audio.currentTime=0}catch(e){}}
+ audio.preservesPitch=true;audio.playbackRate=VOICE_RATES[voiceRateIdx];audio.onplaying=()=>{if(id!==serial)return;started=true;animate(true);mark('กำลังบรรยายสไลด์ '+(i+1));cancelAnimationFrame(raf);tick(id)};audio.onended=()=>end(i,id);audio.onerror=()=>fail(i,id);
  audio.play().catch(()=>fail(i,id));}
  function pause(){if(!voiceEnabled&&!autoplayActive)return;pausedSlide=loadedSlide;clear();audio.pause();flags(false);mark('พักการบรรยาย')}
  function start(){if(finished){restart();return}flags(true);playSlide(currentSlide,pausedSlide===currentSlide)}

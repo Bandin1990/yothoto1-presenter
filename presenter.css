@@ -84,3 +84,18 @@
   .cover-intro { justify-content: flex-start }
   .cover-qr { order: -1 }
 }
+
+.slide-panel .narrated {
+  outline: 3px solid #d4a64e;
+  outline-offset: 3px;
+}
+.slide-panel.active:not([data-slide="0"]) {
+  padding-right: clamp(165px, 17vw, 234px);
+}
+@media (max-width: 1023px) {
+  .slide-panel.active:not([data-slide="0"]) {
+    padding-right: 1.5rem;
+    padding-bottom: 200px;
+  }
+  #presenterDock { width: 98px }
+}

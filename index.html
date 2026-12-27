@@ -139,7 +139,7 @@
       background: #FFFFFF;
     }
   </style>
-<link rel="stylesheet" href="presenter.css" />
+<link rel="stylesheet" href="presenter.css?v=4" />
 </head>
 <body class="flex h-screen w-screen overflow-hidden select-none">
 
@@ -197,7 +197,7 @@
           <span class="hidden sm:inline">บรรยายเสียง</span>
         </button>
         <button id="voiceRateBtn" type="button" title="ปรับความเร็วเสียงบรรยาย" class="hidden sm:inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#1E3A5F] bg-[#F4F6FA] hover:bg-slate-200 border border-slate-200 transition">
-          1.0x
+          0.86x
         </button>
         <button id="autoplayBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-[#1E3A5F] hover:bg-slate-100 border border-slate-200 transition">
           <i data-lucide="play" class="w-4 h-4"></i>
@@ -1044,8 +1044,8 @@
     </div>
   </div>
 
-  <script src="narration/presenter-data.js"></script>
-  <script src="presenter.js"></script>
+  <script src="narration/presenter-data.js?v=4"></script>
+  <script src="presenter.js?v=4"></script>
   <script>
     const SLIDES_META = [
       {
@@ -1373,7 +1373,7 @@
     let autoplayActive = false;
     let autoplayTimer = null;
     let voiceEnabled = false;
-    const VOICE_RATES = [1.0, 1.05, 1.15];
+    const VOICE_RATES = [0.86, 0.78, 1.0, 1.15];
     let voiceRateIdx = 0;
     let toastTimer = null;
     let activePillar = 0;
