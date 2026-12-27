@@ -1,0 +1,2216 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>รายงานสรุปผลการฝึกอบรม ยธต. 1 — Interactive Presentation & B-RIGHT Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="vendor/tailwind-3.4.17.js"></script>
+  <script src="vendor/chart-4.4.1.js"></script>
+  <script src="vendor/lucide-0.460.0.js"></script>
+  <style>
+    :root {
+      --navy-950: #091324;
+      --navy-900: #0F1E36;
+      --navy-800: #1E3A5F;
+      --navy-700: #2B4C78;
+      --gold-500: #B8893A;
+      --gold-400: #D4A64E;
+      --gold-100: #F8F1E1;
+      --tint: #F4F6FA;
+      --ink: #182230;
+      --muted: #526072;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-style: normal !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      font-family: 'Bai Jamjuree', 'Noto Sans Thai', Tahoma, sans-serif;
+      background-color: var(--navy-950);
+      color: var(--ink);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 {
+      line-height: 1.52 !important;
+    }
+
+    p, li, td, th, button, span, a {
+      line-height: 1.75 !important;
+    }
+
+    /* Override Tailwind tight Latin line-heights for Thai script clarity */
+    .text-xs, .text-sm, .text-base, .text-lg, .text-xl {
+      line-height: 1.75 !important;
+    }
+    .text-2xl, .text-3xl, .text-4xl, .text-5xl {
+      line-height: 1.48 !important;
+    }
+
+    /* Slide stage & smooth entrance animations */
+    .slide-panel {
+      display: none;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide-panel.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .slide-panel.active .anim-stagger {
+      animation: fadeUp 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .slide-panel.active .delay-1 { animation-delay: 0.06s; }
+    .slide-panel.active .delay-2 { animation-delay: 0.14s; }
+    .slide-panel.active .delay-3 { animation-delay: 0.22s; }
+    .slide-panel.active .delay-4 { animation-delay: 0.30s; }
+    .slide-panel.active .delay-5 { animation-delay: 0.38s; }
+
+    /* Subtle gold shimmer border for highlight cards */
+    .card-elevated {
+      background: #FFFFFF;
+      border-radius: 16px;
+      box-shadow: 0 10px 28px -12px rgba(15, 30, 54, 0.12);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .card-elevated:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 34px -14px rgba(15, 30, 54, 0.18);
+    }
+
+    .gold-rule {
+      width: 56px;
+      height: 4px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, var(--gold-400), var(--gold-500));
+    }
+
+    /* Custom clean scrollbar inside scrollable slide bodies */
+    .slide-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .slide-scroll::-webkit-scrollbar-thumb {
+      background: rgba(30, 58, 95, 0.25);
+      border-radius: 9999px;
+    }
+    .slide-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    /* Sidebar transitions */
+    .sidebar-drawer {
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Browser mockup frame for live B-RIGHT showcase */
+    .live-browser-frame {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(30, 58, 95, 0.16);
+      box-shadow: 0 18px 40px -16px rgba(15, 30, 54, 0.22);
+      background: #FFFFFF;
+    }
+  </style>
+<link rel="stylesheet" href="presenter.css" />
+</head>
+<body class="flex h-screen w-screen overflow-hidden select-none">
+
+  <!-- Left Collapsible Sidebar Navigation -->
+  <aside id="sidebar" class="sidebar-drawer z-40 flex flex-col bg-[#0F1E36] text-white border-r border-white/10 w-72 shrink-0 h-full overflow-hidden">
+    <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="text-xs font-semibold tracking-wider text-[#D4A64E] uppercase">ยธต. 1 · สำนักงานกิจการยุติธรรม</div>
+        <div class="text-sm font-bold text-white truncate">สารบัญการนำเสนอ (12 สไลด์)</div>
+      </div>
+      <button id="closeSidebarBtn" type="button" title="ซ่อนแถบเมนู (M)" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">
+        <i data-lucide="panel-left-close" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <nav id="slideNavList" class="flex-1 overflow-y-auto slide-scroll p-3 space-y-1" aria-label="รายการสไลด์">
+      <!-- Populated by JS -->
+    </nav>
+
+    <div class="p-4 border-t border-white/10 bg-[#091324]/60 space-y-2">
+      <button id="jumpBrightBtn" type="button" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#D4A64E] text-[#0F1E36] font-bold text-sm hover:bg-[#e1b765] transition shadow-sm">
+        <i data-lucide="monitor-play" class="w-4 h-4"></i>
+        <span>ข้ามไปโชว์ระบบ B-RIGHT</span>
+      </button>
+      <div class="text-[12px] text-slate-400 text-center">
+        ปุ่มลัด: ← / → เปลี่ยนสไลด์ · V เสียงบรรยาย · N บทพูด · F เต็มจอ
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Presentation Stage -->
+  <div class="flex-1 flex flex-col h-full min-w-0 bg-[#F4F6FA] relative">
+
+    <!-- Top Minimal Progress Rail -->
+    <div class="h-1.5 w-full bg-[#0F1E36]/15 shrink-0 relative z-30">
+      <div id="topProgressBar" class="h-full bg-gradient-to-r from-[#1E3A5F] via-[#B8893A] to-[#D4A64E] transition-all duration-300" style="width: 8.33%;"></div>
+    </div>
+
+    <!-- Floating Top Controls Bar (Minimal) -->
+    <header class="h-14 px-4 md:px-6 bg-white/95 backdrop-blur border-b border-slate-200/80 flex items-center justify-between gap-3 shrink-0 z-20">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="toggleSidebarBtn" type="button" title="เปิด/ปิดแถบสารบัญ (M)" class="p-2 rounded-lg text-[#1E3A5F] hover:bg-slate-100 transition">
+          <i data-lucide="panel-left" class="w-5 h-5"></i>
+        </button>
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="headerBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#0F1E36] text-[#D4A64E] shrink-0">01 / 12</span>
+          <span id="headerTitle" class="text-sm md:text-base font-semibold text-[#182230] truncate">ปกนำเสนอ · หลักสูตรการบริหารงานยุติธรรมระดับต้น รุ่นที่ 1</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="presenterToggle" type="button" title="แสดง/ซ่อนตัวการ์ตูนผู้บรรยาย" aria-pressed="true">🎙 ผู้บรรยาย</button>
+        <button id="voiceBtn" type="button" title="เปิด/ปิดเสียงบรรยายอัตโนมัติ (V)" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-[#1E3A5F] hover:bg-slate-100 border border-slate-200 transition">
+          <i data-lucide="volume-2" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">บรรยายเสียง</span>
+        </button>
+        <button id="voiceRateBtn" type="button" title="ปรับความเร็วเสียงบรรยาย" class="hidden sm:inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#1E3A5F] bg-[#F4F6FA] hover:bg-slate-200 border border-slate-200 transition">
+          1.0x
+        </button>
+        <button id="autoplayBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-[#1E3A5F] hover:bg-slate-100 border border-slate-200 transition">
+          <i data-lucide="play" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">เล่นอัตโนมัติ</span>
+        </button>
+        <button id="toggleNotesBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-[#1E3A5F] hover:bg-slate-100 border border-slate-200 transition">
+          <i data-lucide="file-text" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">คำบรรยาย</span>
+        </button>
+        <button id="fullscreenBtn" type="button" title="โหมดเต็มหน้าจอ (F)" class="p-2 rounded-lg text-[#1E3A5F] hover:bg-slate-100 border border-slate-200 transition">
+          <i data-lucide="maximize-2" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Slides Viewport -->
+    <main id="stageViewport" class="flex-1 relative overflow-hidden">
+
+      <!-- SLIDE 1: HERO COVER -->
+      <section class="slide-panel active absolute inset-0 flex-col justify-between bg-[#0F1E36] text-white overflow-y-auto slide-scroll" data-slide="0">
+        <div class="absolute inset-0 z-0">
+          <img src="images/visit_laemchabang.jpg" alt="ภาพหมู่ผู้เข้ารับการฝึกอบรมหลักสูตร ยธต. 1" class="w-full h-full object-cover opacity-45" />
+          <div class="absolute inset-0 bg-gradient-to-r from-[#091324]/95 via-[#0F1E36]/85 to-[#0F1E36]/40"></div>
+        </div>
+
+        <div class="relative z-10 flex-1 flex flex-col justify-center px-6 md:px-14 lg:px-20 py-10 max-w-5xl">
+          <div class="anim-stagger delay-1 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#D4A64E]/20 border border-[#D4A64E]/50 text-[#F2D28B] text-sm font-semibold w-fit mb-6">
+            <i data-lucide="award" class="w-4 h-4"></i>
+            <span>รายงานสรุปผลการฝึกอบรม · รูปแบบอินเทอร์แอกทีฟ</span>
+          </div>
+
+          <h1 class="anim-stagger delay-2 text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight mb-5">
+            หลักสูตรการบริหารงานยุติธรรมระดับต้น รุ่นที่ 1 (ยธต. 1)
+          </h1>
+
+          <div class="anim-stagger delay-2 gold-rule mb-6"></div>
+
+          <p class="anim-stagger delay-3 text-lg sm:text-xl lg:text-2xl text-slate-200 font-medium max-w-3xl mb-8">
+            สรรค์สร้างนวัตกรรม อำนวยความยุติธรรมเพื่อประชาชน
+          </p>
+
+          <div class="anim-stagger delay-4 grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mb-10 text-sm sm:text-base text-slate-200">
+            <div class="flex items-center gap-3 bg-white/10 backdrop-blur-sm px-4 py-3 rounded-xl border border-white/15">
+              <i data-lucide="calendar" class="w-5 h-5 text-[#D4A64E] shrink-0"></i>
+              <span>20 กรกฎาคม – 1 กันยายน 2569 (15 วันทำการ · 80 ชั่วโมง)</span>
+            </div>
+            <div class="flex items-center gap-3 bg-white/10 backdrop-blur-sm px-4 py-3 rounded-xl border border-white/15">
+              <i data-lucide="building-2" class="w-5 h-5 text-[#D4A64E] shrink-0"></i>
+              <span>สถาบันพัฒนาบุคลากรในกระบวนการยุติธรรม สำนักงานกิจการยุติธรรม</span>
+            </div>
+          </div>
+
+          <div class="anim-stagger delay-5 flex flex-wrap items-center gap-4">
+            <button id="startDeckBtn" type="button" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#D4A64E] text-[#0F1E36] font-bold text-base hover:bg-[#e3b965] transition shadow-lg">
+              <span>เริ่มการนำเสนอ</span>
+              <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            </button>
+            <button id="coverBrightBtn" type="button" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-white/12 text-white font-semibold text-base border border-white/25 hover:bg-white/20 transition backdrop-blur-sm">
+              <i data-lucide="sparkles" class="w-5 h-5 text-[#D4A64E]"></i>
+              <span>ชมระบบจริง B-RIGHT</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: KPI OVERVIEW -->
+      <section class="slide-panel absolute inset-0 flex-col bg-[#F4F6FA] overflow-y-auto slide-scroll px-6 md:px-12 lg:px-16 py-8" data-slide="1">
+        <div class="w-full flex-1 flex flex-col justify-center">
+          <div class="anim-stagger delay-1 mb-6">
+            <span class="text-sm font-bold tracking-wide text-[#B8893A] uppercase">01 · ภาพรวมหลักสูตร</span>
+            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F1E36] mt-1">
+              ยธต. 1 พัฒนาบุคลากรระดับต้น 55 คน ผ่านการเรียนรู้แบบผสมผสาน
+            </h2>
+            <p class="text-base sm:text-lg text-[#526072] mt-2">
+              เชื่อมโยงบุคลากรจากหน่วยงานในกระบวนการยุติธรรม หน่วยงานสนับสนุน ภาคการศึกษา องค์กรอิสระ และภาคส่วนที่เกี่ยวข้อง
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-7">
+            <div class="anim-stagger delay-1 card-elevated p-6 border-t-4 border-[#1E3A5F]">
+              <div class="w-12 h-12 rounded-xl bg-[#1E3A5F]/10 text-[#1E3A5F] flex items-center justify-center mb-4">
+                <i data-lucide="users" class="w-6 h-6"></i>
+              </div>
+              <div class="text-4xl font-bold text-[#0F1E36] mb-1"><span class="kpi-num" data-target="55">0</span> คน</div>
+              <div class="text-base font-bold text-[#1E3A5F]">กลุ่มเป้าหมาย</div>
+              <p class="text-sm text-[#526072] mt-1">บุคลากรระดับต้นจากหลากหลายภาคส่วนในกระบวนการยุติธรรม</p>
+            </div>
+
+            <div class="anim-stagger delay-2 card-elevated p-6 border-t-4 border-[#B8893A]">
+              <div class="w-12 h-12 rounded-xl bg-[#B8893A]/15 text-[#B8893A] flex items-center justify-center mb-4">
+                <i data-lucide="clock" class="w-6 h-6"></i>
+              </div>
+              <div class="text-4xl font-bold text-[#0F1E36] mb-1"><span class="kpi-num" data-target="80">0</span> ชม.</div>
+              <div class="text-base font-bold text-[#1E3A5F]">ระยะเวลาอบรม</div>
+              <p class="text-sm text-[#526072] mt-1">รวม 15 วันทำการ (20 ก.ค. – 1 ก.ย. 2569)</p>
+            </div>
+
+            <div class="anim-stagger delay-3 card-elevated p-6 border-t-4 border-[#1E3A5F]">
+              <div class="w-12 h-12 rounded-xl bg-[#1E3A5F]/10 text-[#1E3A5F] flex items-center justify-center mb-4">
+                <i data-lucide="map-pin" class="w-6 h-6"></i>
+              </div>
+              <div class="text-4xl font-bold text-[#0F1E36] mb-1"><span class="kpi-num" data-target="4">0</span> แห่ง</div>
+              <div class="text-base font-bold text-[#1E3A5F]">การศึกษาดูงาน</div>
+              <p class="text-sm text-[#526072] mt-1">พื้นที่กรุงเทพมหานครและจังหวัดชลบุรี (3–5 ส.ค. 2569)</p>
+            </div>
+
+            <div class="anim-stagger delay-4 card-elevated p-6 border-t-4 border-[#B8893A]">
+              <div class="w-12 h-12 rounded-xl bg-[#B8893A]/15 text-[#B8893A] flex items-center justify-center mb-4">
+                <i data-lucide="lightbulb" class="w-6 h-6"></i>
+              </div>
+              <div class="text-4xl font-bold text-[#0F1E36] mb-1"><span class="kpi-num" data-target="5">0</span> กลุ่ม</div>
+              <div class="text-base font-bold text-[#1E3A5F]">ผลงานถอดบทเรียน</div>
+              <p class="text-sm text-[#526072] mt-1">ข้อเสนอนวัตกรรมที่ยึดประชาชนเป็นศูนย์กลาง</p>
+            </div>
+          </div>
+
+          <div class="anim-stagger delay-5 bg-[#0F1E36] text-white rounded-2xl p-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5 shadow-md">
+            <div class="flex items-start gap-4">
+              <div class="w-11 h-11 rounded-xl bg-[#D4A64E]/20 text-[#D4A64E] flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="layers" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <div class="text-base font-bold text-[#D4A64E]">รูปแบบการอบรมแบบผสมผสาน (Blended Learning)</div>
+                <p class="text-sm sm:text-base text-slate-200 mt-1">
+                  ผสานการพบปะ ณ กรุงเทพมหานครและต่างจังหวัด การอบรมผ่านระบบออนไลน์ การบรรยาย การอภิปราย กิจกรรมกลุ่ม การถอดบทเรียน และการศึกษาดูงานจริง
+                </p>
+              </div>
+            </div>
+            <a href="https://drive.google.com/drive/folders/1BC972IiFt2DIxcPwta3p__bmKJvwh4kk" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#D4A64E] text-[#0F1E36] font-bold text-sm hover:bg-[#e5ba67] transition shrink-0">
+              <i data-lucide="folder-open" class="w-4 h-4"></i>
+              <span>คลังเอกสารภาพรวม (Drive)</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: OBJECTIVES & 3 CURRICULUM MODULES -->
+      <section class="slide-panel absolute inset-0 flex-col bg-white overflow-y-auto slide-scroll px-6 md:px-12 lg:px-16 py-8" data-slide="2">
+        <div class="w-full flex-1 flex flex-col justify-center">
+          <div class="anim-stagger delay-1 mb-6 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+            <div>
+              <span class="text-sm font-bold tracking-wide text-[#B8893A] uppercase">02 · วัตถุประสงค์และโครงสร้างการเรียนรู้</span>
+              <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F1E36] mt-1">
+                โครงสร้างการเรียนรู้ 3 ส่วน และเนื้อหาหลัก 3 หมวด
+              </h2>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3.5 py-1.5 rounded-full text-sm font-semibold bg-[#F4F6FA] text-[#1E3A5F] border border-slate-200">1. ภาคพิธีการ</span>
+              <span class="px-3.5 py-1.5 rounded-full text-sm font-semibold bg-[#F4F6FA] text-[#1E3A5F] border border-slate-200">2. ภาควิชาการ</span>
+              <span class="px-3.5 py-1.5 rounded-full text-sm font-semibold bg-[#F8F1E1] text-[#8E6520] border border-[#D4A64E]/40">3. ภาคปฏิบัติการ</span>
+            </div>
+          </div>
+
+          <!-- 3 Core Objectives Banner -->
+          <div class="anim-stagger delay-2 grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div class="bg-[#F4F6FA] rounded-xl p-4 border-l-4 border-[#1E3A5F]">
+              <div class="text-xs font-bold text-[#B8893A] mb-1">วัตถุประสงค์ที่ 1</div>
+              <p class="text-sm sm:text-base font-medium text-[#182230]">เสริมสร้างองค์ความรู้ ทักษะ ทัศนคติ และสมรรถนะด้านการบริหาร</p>
+            </div>
+            <div class="bg-[#F4F6FA] rounded-xl p-4 border-l-4 border-[#B8893A]">
+              <div class="text-xs font-bold text-[#B8893A] mb-1">วัตถุประสงค์ที่ 2</div>
+              <p class="text-sm sm:text-base font-medium text-[#182230]">ส่งเสริมการคิดวิเคราะห์และอภิปรายเพื่อจัดทำข้อเสนอพัฒนางานยุติธรรม</p>
+            </div>
+            <div class="bg-[#F4F6FA] rounded-xl p-4 border-l-4 border-[#1E3A5F]">
+              <div class="text-xs font-bold text-[#B8893A] mb-1">วัตถุประสงค์ที่ 3</div>
+              <p class="text-sm sm:text-base font-medium text-[#182230]">สร้างเครือข่ายความร่วมมือของนักบริหารในกระบวนการยุติธรรม</p>
+            </div>
+          </div>
+
+          <!-- 3 Interactive Module Cards -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="anim-stagger delay-2 card-elevated p-6 border border-slate-200/80 flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 rounded-xl bg-[#0F1E36] text-[#D4A64E] flex items-center justify-center">
+                  <i data-lucide="scale" class="w-6 h-6"></i>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#F8F1E1] text-[#8E6520]">หมวดที่ 1</span>
+              </div>
+              <h3 class="text-xl font-bold text-[#0F1E36] mb-3">หลักการและแนวคิดการบริหารงานยุติธรรม</h3>
+              <p class="text-base text-[#526072] flex-1">
+                สร้างความเข้าใจภาพรวมระบบยุติธรรม บทบาทการประสานนโยบายและแผนงานของสำนักงานกิจการยุติธรรม (ฝ่ายเลขานุการ กพยช.) และกรอบคิด Ends–Ways–Means
+              </p>
+            </div>
+
+            <div class="anim-stagger delay-3 card-elevated p-6 border border-slate-200/80 flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 rounded-xl bg-[#0F1E36] text-[#D4A64E] flex items-center justify-center">
+                  <i data-lucide="heart-handshake" class="w-6 h-6"></i>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#F8F1E1] text-[#8E6520]">หมวดที่ 2</span>
+              </div>
+              <h3 class="text-xl font-bold text-[#0F1E36] mb-3">การพัฒนาโดยยึดประชาชนเป็นศูนย์กลาง</h3>
+              <p class="text-base text-[#526072] flex-1">
+                วิเคราะห์ปัญหาตลอดเส้นทางของประชาชน ตั้งแต่ก่อนเข้าสู่กระบวนการ ระหว่างดำเนินการ และภายหลังได้รับผลกระทบ เชื่อมโยงสิทธิมนุษยชนและข้อเสนอเชิงนวัตกรรม
+              </p>
+            </div>
+
+            <div class="anim-stagger delay-4 card-elevated p-6 border border-slate-200/80 flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 rounded-xl bg-[#0F1E36] text-[#D4A64E] flex items-center justify-center">
+                  <i data-lucide="brain-circuit" class="w-6 h-6"></i>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#F8F1E1] text-[#8E6520]">หมวดที่ 3</span>
+              </div>
+              <h3 class="text-xl font-bold text-[#0F1E36] mb-3">การพัฒนาสมรรถนะนักบริหารงานยุติธรรม</h3>
+              <p class="text-base text-[#526072] flex-1">
+                ยกระดับการคิดเชิงระบบ การพัฒนาวิธีคิดเพื่อบรรลุเป้าหมาย การสื่อสารสร้างความร่วมมือข้ามหน่วยงาน และการใช้เทคโนโลยีดิจิทัลอย่างรับผิดชอบ
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: 6 CORE LEARNINGS (INTERACTIVE EXPLORER) -->
+      <section class="slide-panel absolute inset-0 flex-col bg-[#F4F6FA] overflow-y-auto slide-scroll px-6 md:px-12 lg:px-16 py-8" data-slide="3">
+        <div class="w-full flex-1 flex flex-col justify-center">
+          <div class="anim-stagger delay-1 mb-6">
+            <span class="text-sm font-bold tracking-wide text-[#B8893A] uppercase">03 · สาระสำคัญที่ได้รับจากการฝึกอบรม</span>
+            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F1E36] mt-1">
+              6 แกนความรู้หลัก เชื่อมโยงนโยบาย สิทธิ และเทคโนโลยี
+            </h2>
+            <p class="text-base text-[#526072] mt-1">คลิกเลือกแต่ละประเด็นเพื่อดูรายละเอียดเชิงลึกและแนวทางการนำไปใช้</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div id="pillarList" class="lg:col-span-5 space-y-2.5">
+              <!-- Populated by JS -->
+            </div>
+
+            <div id="pillarDetailCard" class="lg:col-span-7 bg-white rounded-2xl p-7 md:p-8 shadow-md border border-slate-200/80 flex flex-col justify-between">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: 4 STUDY VISITS (INTERACTIVE TIMELINE & TABLE) -->
+      <section class="slide-panel absolute inset-0 flex-col bg-white overflow-y-auto slide-scroll px-6 md:px-12 lg:px-16 py-8" data-slide="4">
+        <div class="w-full flex-1 flex flex-col justify-center">
+          <div class="anim-stagger delay-1 mb-6 flex flex-col md:flex-row md:items-end justify-between gap-3">
+            <div>
+              <span class="text-sm font-bold tracking-wide text-[#B8893A] uppercase">04 · ผลการศึกษาดูงาน (3 – 5 สิงหาคม 2569)</span>
+              <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F1E36] mt-1">
+                4 หน่วยงานศึกษาดูงาน ณ กรุงเทพมหานครและชลบุรี
+              </h2>
+            </div>
+            <div class="inline-flex rounded-xl bg-[#F4F6FA] p-1 border border-slate-200 w-fit">
+              <button id="visitViewCardsBtn" type="button" class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-[#0F1E36] text-white transition">มุมมองเจาะลึก</button>
+              <button id="visitViewTableBtn" type="button" class="px-4 py-1.5 rounded-lg text-sm font-semibold text-[#526072] hover:text-[#0F1E36] transition">ตารางเปรียบเทียบ</button>
+            </div>
+          </div>
+
+          <!-- Interactive Detailed Cards View -->
+          <div id="visitCardsView" class="space-y-5">
+            <div id="visitTabs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <!-- Populated by JS -->
+            </div>
+            <div id="visitDetailBox" class="bg-[#F4F6FA] rounded-2xl p-6 md:p-8 border border-slate-200/80">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Compact Comparison Table View -->
+          <div id="visitTableView" class="hidden overflow-x-auto rounded-2xl border border-slate-200 shadow-sm">
+            <table class="w-full text-left border-collapse bg-white text-base">
+              <thead>
+                <tr class="bg-[#0F1E36] text-white">
+                  <th class="py-3.5 px-4 font-semibold w-24">วันที่</th>
+                  <th class="py-3.5 px-4 font-semibold w-64">สถานที่</th>
+                  <th class="py-3.5 px-4 font-semibold w-64">ประเด็นศึกษา</th>
+                  <th class="py-3.5 px-4 font-semibold">สาระที่นำไปประยุกต์ใช้</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-[#182230]">
+                <tr class="hover:bg-[#F4F6FA]">
+                  <td class="py-4 px-4 font-bold text-[#1E3A5F]">3 ส.ค.</td>
+                  <td class="py-4 px-4 font-semibold">สถาบันการสอบสวนคดีพิเศษ</td>
+                  <td class="py-4 px-4">การใช้เทคโนโลยีในการสืบสวนและยุทธวิธีปฏิบัติการ</td>
+                  <td class="py-4 px-4">ใช้เทคโนโลยีเป็นเครื่องมือสนับสนุนการตัดสินใจ จัดระบบบัญชาการ และคำนึงถึงความปลอดภัยของข้อมูล</td>
+                </tr>
+                <tr class="hover:bg-[#F4F6FA]">
+                  <td class="py-4 px-4 font-bold text-[#1E3A5F]">4 ส.ค.</td>
+                  <td class="py-4 px-4 font-semibold">ท่าเรือแหลมฉบัง</td>
+                  <td class="py-4 px-4">นวัตกรรมด้านความปลอดภัยในระบบโลจิสติกส์</td>
+                  <td class="py-4 px-4">ประสานข้อมูลและมาตรการควบคุมความเสี่ยงให้สอดคล้องกับการปฏิบัติงานจริง</td>
+                </tr>
+                <tr class="hover:bg-[#F4F6FA]">
+                  <td class="py-4 px-4 font-bold text-[#1E3A5F]">4 ส.ค.</td>
+                  <td class="py-4 px-4 font-semibold">AIS Evolution Experience Center</td>
+                  <td class="py-4 px-4">การพัฒนาและสร้างสรรค์นวัตกรรมดิจิทัล</td>
+                  <td class="py-4 px-4">ออกแบบบริการจากปัญหาของผู้ใช้ ทดลองต้นแบบ และพัฒนาตามข้อมูลย้อนกลับ</td>
+                </tr>
+                <tr class="hover:bg-[#F4F6FA]">
+                  <td class="py-4 px-4 font-bold text-[#1E3A5F]">5 ส.ค.</td>
+                  <td class="py-4 px-4 font-semibold">ศูนย์พัฒนาการจัดสวัสดิการสังคมผู้สูงอายุบ้านบางละมุง</td>
+                  <td class="py-4 px-4">การคุ้มครองผู้สูงอายุและบทบาทของภาครัฐกับเครือข่าย</td>
+                  <td class="py-4 px-4">เชื่อมบริการของรัฐ ชุมชน และอาสาสมัคร เพื่อดูแลผู้สูงอายุอย่างต่อเนื่อง</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: 5 SHARED PRINCIPLES FROM STUDY VISITS -->
+      <section class="slide-panel absolute inset-0 flex-col bg-[#F4F6FA] overflow-y-auto slide-scroll px-6 md:px-12 lg:px-16 py-8" data-slide="5">
+        <div class="w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="anim-stagger delay-1">
+              <span class="text-sm font-bold tracking-wide text-[#B8893A] uppercase">05 · ข้อสรุปจากการศึกษาดูงาน</span>
+              <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F1E36] mt-1">
+                5 หลักร่วมจากพื้นที่จริง สู่การออกแบบงานยุติธรรมทั้งระบบ
+              </h2>
+              <p class="text-base text-[#526072] mt-2">
+                หน่วยงานที่ศึกษาดูงานมีภารกิจต่างกัน แต่ใช้หลักบริหารร่วมกันที่ยืนยันว่าต้องออกแบบควบคู่ทั้งเทคโนโลยี กระบวนงาน บุคลากร และการคุ้มครองสิทธิ
+              </p>
+            </div>
+
+            <div class="space-y-3">
+              <div class="anim-stagger delay-1 card-elevated p-4 flex items-start gap-4">
+                <span class="w-9 h-9 rounded-lg bg-[#0F1E36] text-[#D4A64E] font-bold flex items-center justify-center shrink-0">1</span>
+                <div>
+                  <div class="font-bold text-[#0F1E36] text-base">การกำหนดและจัดการความเสี่ยงตามระดับ</div>
+                  <p class="text-sm sm:text-base text-[#526072]">แยกเหตุการณ์ปกติออกจากกรณีที่ต้องตรวจสอบเพิ่มเติม เพื่อให้เกิดสมดุลระหว่างความปลอดภัย ความรวดเร็ว และภาระผู้ใช้บริการ</p>
+                </div>
+              </div>
+              <div class="anim-stagger delay-2 card-elevated p-4 flex items-start gap-4">
+                <span class="w-9 h-9 rounded-lg bg-[#0F1E36] text-[#D4A64E] font-bold flex items-center justify-center shrink-0">2</span>
+                <div>
+                  <div class="font-bold text-[#0F1E36] text-base">การใช้ข้อมูลจากการปฏิบัติงานจริงประกอบการตัดสินใจ</div>
+                  <p class="text-sm sm:text-base text-[#526072]">ทดลองต้นแบบและเก็บข้อมูลย้อนกลับจากผู้ใช้กลุ่มเล็ก ลดความเสี่ยงจากการลงทุนพัฒนาระบบขนาดใหญ่</p>
+                </div>
+              </div>
+              <div class="anim-stagger delay-3 card-elevated p-4 flex items-start gap-4">
+                <span class="w-9 h-9 rounded-lg bg-[#0F1E36] text-[#D4A64E] font-bold flex items-center justify-center shrink-0">3</span>
+                <div>
+                  <div class="font-bold text-[#0F1E36] text-base">การจัดบทบาทผู้ปฏิบัติงานและการกำกับดูแลโดยมนุษย์</div>
+                  <p class="text-sm sm:text-base text-[#526072]">เทคโนโลยีช่วยลดเวลากลั่นกรองข้อมูล แต่ผลลัพธ์ยังต้องได้รับการยืนยันและรับผิดชอบโดยเจ้าหน้าที่</p>
+                </div>
+              </div>
+              <div class="anim-stagger delay-4 card-elevated p-4 flex items-start gap-4">
+                <span class="w-9 h-9 rounded-lg bg-[#0F1E36] text-[#D4A64E] font-bold flex items-center justify-center shrink-0">4</span>
+                <div>
+                  <div class="font-bold text-[#0F1E36] text-base">การประสานเครือข่ายข้ามหน่วยงานและภาคประชาชน</div>
+                  <p class="text-sm sm:text-base text-[#526072]">เชื่อมหน่วยงานรัฐ องค์กรปกครองส่วนท้องถิ่น ชุมชน ครอบครัว และอาสาสมัคร โดยเฉพาะการดูแลกลุ่มเปราะบาง</p>
+                </div>
+              </div>
+              <div class="anim-stagger delay-5 card-elevated p-4 flex items-start gap-4">
+                <span class="w-9 h-9 rounded-lg bg-[#0F1E36] text-[#D4A64E] font-bold flex items-center justify-center shrink-0">5</span>
+                <div>
+                  <div class="font-bold text-[#0F1E36] text-base">การบันทึกและทบทวนผลหลังดำเนินงาน</div>
+                  <p class="text-sm sm:text-base text-[#526072]">รักษาความลับและสิทธิการเข้าถึงข้อมูล พร้อมบันทึกเส้นทางการทำงานให้ตรวจสอบย้อนหลังได้</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 anim-stagger delay-3">
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" data-zoom-caption="สถาบันการสอบสวนคดีพิเศษ (3 ส.ค. 2569)" class="zoom-img-btn group relative rounded-2xl overflow-hidden shadow-md border border-slate-200 aspect-[4/3] text-left">
+                <img src="images/visit_dsi.jpg" alt="ศึกษาดูงานสถาบันการสอบสวนคดีพิเศษ" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0F1E36]/90 to-transparent px-3 py-2 text-xs font-semibold text-white">สถาบันการสอบสวนคดีพิเศษ</div>
+              </button>
+              <button type="button" data-zoom-caption="ท่าเรือแหลมฉบัง (4 ส.ค. 2569)" class="zoom-img-btn group relative rounded-2xl overflow-hidden shadow-md border border-slate-200 aspect-[4/3] text-left">
+                <img src="images/visit_laemchabang.jpg" alt="ศึกษาดูงานท่าเรือแหลมฉบัง" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0F1E36]/90 to-transparent px-3 py-2 text-xs font-semibold text-white">ท่าเรือแหลมฉบัง</div>
+              </button>
+              <button type="button" data-zoom-caption="AIS Evolution Experience Center (4 ส.ค. 2569)" class="zoom-img-btn group relative rounded-2xl overflow-hidden shadow-md border border-slate-200 aspect-[4/3] text-left">
+                <img src="images/visit_ais.jpg" alt="ศึกษาดูงาน AIS Evolution Experience Center" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0F1E36]/90 to-transparent px-3 py-2 text-xs font-semibold text-white">AIS Experience Center</div>
+              </button>
+              <button type="button" data-zoom-caption="ศูนย์พัฒนาการจัดสวัสดิการสังคมผู้สูงอายุบ้านบางละมุง (5 ส.ค. 2569)" class="zoom-img-btn group relative rounded-2xl overflow-hidden shadow-md border border-slate-200 aspect-[4/3] text-left">
+                <img src="images/visit_banglamung.jpg" alt="ศึกษาดูงานบ้านบางละมุง" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0F1E36]/90 to-transparent px-3 py-2 text-xs font-semibold text-white">บ้านบางละมุง (จิตสาธารณะ)</div>
+              </button>
+            </div>
+            <p class="text-xs text-[#526072] text-center mt-2.5">คลิกที่ภาพเพื่อขยายดูเต็มหน้าจอ</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: EMPIRICAL DATA & INTERACTIVE CHART.JS -->
+      <section class="slide-panel absolute inset-0 flex-col bg-white overflow-y-auto slide-scroll px-6 md:px-12 lg:px-16 py-8" data-slide="6">
+        <div class="w-full flex-1 flex flex-col justify-center">
+          <div class="anim-stagger delay-1 mb-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <span class="text-sm font-bold tracking-wide text-[#B8893A] uppercase">06 · โจทย์ที่กลุ่มนำมาใช้นำเสนอนวัตกรรมเพื่อแก้ปัญหา (กลุ่มกาสะลอง)</span>
+              <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F1E36] mt-1">
+                โจทย์ปัญหา: ผู้ต้องขังระหว่างสอบสวนเพิ่มต่อเนื่อง และขาดหลักประกัน
+              </h2>
+            </div>
+            <div class="inline-flex rounded-xl bg-[#F4F6FA] p-1 border border-slate-200 w-fit">
+              <button id="chartModeDetainees" type="button" class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-[#0F1E36] text-white transition">ผู้ต้องขังระหว่างสอบสวน</button>
+              <button id="chartModeGaps" type="button" class="px-4 py-1.5 rounded-lg text-sm font-semibold text-[#526072] hover:text-[#0F1E36] transition">ช่องว่างการเข้าถึงสิทธิ (%)</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div class="lg:col-span-8 bg-[#F4F6FA] rounded-2xl p-6 border border-slate-200/80 flex flex-col">
+              <div id="chartCaption" class="text-base font-bold text-[#0F1E36] mb-3">
+                โจทย์หลักของกลุ่มกาสะลอง: จำนวนผู้ต้องขังระหว่างสอบสวนเพิ่มขึ้นต่อเนื่อง 3 ปี (ปี 2567 – 2569)
+              </div>
+              <div class="relative h-72 w-full">
+                <canvas id="evidenceChart"></canvas>
+              </div>
+              <p class="text-xs sm:text-sm text-[#526072] mt-3">
+                ที่มา: เอกสารประกอบผลงานกิจกรรมถอดบทเรียน กลุ่มกาสะลอง กลุ่มการเวก และกลุ่มจามจุรี (รายงานสรุปผลการฝึกอบรม ยธต. 1 หน้า 8–9)
+              </p>
+            </div>
+
+            <div class="lg:col-span-4 flex flex-col justify-between gap-4">
+              <div class="anim-stagger delay-2 card-elevated p-5 border-l-4 border-[#B8893A] bg-[#F4F6FA]">
+                <div class="text-3xl font-bold text-[#0F1E36]">74.42%</div>
+                <div class="text-base font-bold text-[#1E3A5F] mt-0.5">ไม่มีหลักประกันขอปล่อยชั่วคราว</div>
+                <p class="text-sm text-[#526072] mt-1">จากผลศึกษากลุ่มผู้ไม่เคยยื่นคำร้องขอปล่อยชั่วคราว 215 คน สะท้อนว่าฐานะทางเศรษฐกิจกลายเป็นอุปสรรค</p>
+              </div>
+
+              <div class="anim-stagger delay-3 card-elevated p-5 border-l-4 border-[#1E3A5F] bg-[#F4F6FA]">
+                <div class="text-3xl font-bold text-[#0F1E36]">20.47%</div>
+                <div class="text-base font-bold text-[#1E3A5F] mt-0.5">ไม่ทราบว่าตนมีสิทธิขอปล่อยชั่วคราว</div>
+                <p class="text-sm text-[#526072] mt-1">จึงจำเป็นต้องเปลี่ยนระบบจาก "รอรับคำร้อง" เป็นการแจ้งสิทธิและเสนอทางเลือกเชิงรุกทุกราย</p>
+              </div>
+
+              <div class="anim-stagger delay-4 card-elevated p-5 border-l-4 border-[#D4A64E] bg-[#0F1E36] text-white">
+                <div class="text-xs font-bold text-[#D4A64E] uppercase">โจทย์ตั้งต้นสู่การพัฒนานวัตกรรม</div>
+                <div class="text-base font-bold text-white mt-1">ยึดหลักการปล่อยตัวเป็นหลัก และการควบคุมตัวเป็นข้อยกเว้น</div>
+                <p class="text-sm text-slate-300 mt-1">นำไปสู่การออกแบบระบบ <strong class="text-[#D4A64E]">B-RIGHT</strong> เพื่อประเมินความเสี่ยงและเชื่อมหลักประกันในสไลด์ถัดไป</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: LIVE B-RIGHT INTERACTIVE SHOWCASE (GROUP KASALONG) -->
+      <section class="slide-panel absolute inset-0 flex-col bg-[#0F1E36] text-white overflow-y-auto slide-scroll px-5 md:px-10 lg:px-14 py-6" data-slide="7">
+        <div class="w-full flex-1 flex flex-col">
+          <!-- Header & Mode Switcher -->
+          <div class="anim-stagger delay-1 flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4 shrink-0">
+            <div>
+              <div class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold tracking-wide text-[#D4A64E] uppercase">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span>07 · โชว์นวัตกรรมเด่น · กลุ่มกาสะลอง (การปล่อยตัวชั่วคราวในชั้นสอบสวน)</span>
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-bold text-white mt-0.5">
+                ระบบ B-RIGHT: เปลี่ยนจากการรอรับคำร้อง เป็นการคุ้มครองสิทธิเชิงรุก
+              </h2>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-xl bg-white/10 p-1 border border-white/15">
+                <button id="brightTabLive" type="button" class="px-3.5 py-1.5 rounded-lg text-sm font-bold bg-[#D4A64E] text-[#0F1E36] transition">หน้าเว็บระบบจริง</button>
+                <button id="brightTabArch" type="button" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-200 hover:text-white transition">3 กลไก & ระดับความเสี่ยง</button>
+                <button id="brightTabPhotos" type="button" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-200 hover:text-white transition">ภาพนำเสนอจริง</button>
+              </div>
+              <a href="https://drive.google.com/drive/folders/1lSk76xdG20vLuZeuuR-EiXuE0-bGBklq" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold border border-white/20 transition">
+                <i data-lucide="folder-open" class="w-4 h-4 text-[#D4A64E]"></i>
+                <span>เอกสารกลุ่มกาสะลอง</span>
+              </a>
+              <a href="https://bandin1990.github.io/B-RIGHT/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-semibold border border-white/20 transition">
+                <i data-lucide="external-link" class="w-4 h-4 text-[#D4A64E]"></i>
+                <span>เปิดเต็มหน้าจอ</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- TAB 1: LIVE EMBEDDED B-RIGHT SYSTEM -->
+          <div id="brightLivePane" class="flex-1 flex flex-col min-h-[420px]">
+            <div class="live-browser-frame flex-1 flex flex-col bg-white text-[#182230]">
+              <!-- Browser Bar -->
+              <div class="bg-slate-100 border-b border-slate-200 px-4 py-2.5 flex items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-rose-400"></span>
+                  <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                  <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                </div>
+                <div class="flex-1 max-w-2xl bg-white border border-slate-200 rounded-lg px-3 py-1 text-xs sm:text-sm text-slate-600 flex items-center gap-2 truncate">
+                  <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+                  <span class="truncate">https://bandin1990.github.io/B-RIGHT/</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="reloadBrightFrameBtn" type="button" title="รีโหลดหน้าเว็บ B-RIGHT" class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-200 transition">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                  </button>
+                  <button id="switchToArchQuickBtn" type="button" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0F1E36] text-[#D4A64E] hover:bg-[#1E3A5F] transition">
+                    <span>ดูกลไก 3 ระดับ</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Live Iframe -->
+              <div class="relative flex-1 min-h-[380px] bg-slate-50">
+                <iframe
+                  id="brightIframe"
+                  src="https://bandin1990.github.io/B-RIGHT/"
+                  title="ระบบนวัตกรรม B-RIGHT กลุ่มกาสะลอง"
+                  class="w-full h-full min-h-[380px] border-0 bg-white"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                ></iframe>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 mt-2.5 flex flex-wrap items-center justify-between gap-2">
+              <span>ทดลองคลิกใช้งานระบบต้นแบบ B-RIGHT ได้โดยตรงในกรอบด้านบน หรือกดปุ่ม "เปิดเต็มหน้าจอ" เพื่อเปิดในแท็บใหม่</span>
+              <span class="text-[#D4A64E] font-medium">หลักการ: การปล่อยตัวเป็นหลัก และการควบคุมตัวเป็นข้อยกเว้น</span>
+            </p>
+          </div>
+
+          <!-- TAB 2: B-RIGHT 3 MECHANISMS & RISK TIER INTERACTIVE EXPLAINER -->
+          <div id="brightArchPane" class="hidden flex-1 flex-col justify-center space-y-5 py-2">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-5">
+                <div class="w-11 h-11 rounded-xl bg-[#D4A64E]/20 text-[#D4A64E] flex items-center justify-center mb-3">
+                  <i data-lucide="shield-check" class="w-6 h-6"></i>
+                </div>
+                <div class="text-xs font-bold text-[#D4A64E] uppercase">กลไกที่ 1</div>
+                <h3 class="text-lg font-bold text-white mt-0.5">Risk Assessment</h3>
+                <p class="text-sm sm:text-base text-slate-200 mt-2">
+                  ใช้แบบประเมินความเสี่ยงมาตรฐานเพื่อให้การใช้ดุลพินิจมีหลักเกณฑ์ โปร่งใส และตรวจสอบย้อนหลังได้
+                </p>
+              </div>
+
+              <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-5">
+                <div class="w-11 h-11 rounded-xl bg-[#D4A64E]/20 text-[#D4A64E] flex items-center justify-center mb-3">
+                  <i data-lucide="database" class="w-6 h-6"></i>
+                </div>
+                <div class="text-xs font-bold text-[#D4A64E] uppercase">กลไกที่ 2</div>
+                <h3 class="text-lg font-bold text-white mt-0.5">Government Data</h3>
+                <p class="text-sm sm:text-base text-slate-200 mt-2">
+                  เชื่อมโยงข้อมูลภาครัฐที่จำเป็นเพื่อลดการยื่นเอกสารซ้ำซ้อน และเพิ่มความรวดเร็วในการตรวจสอบภายในกรอบเวลาควบคุมตัว
+                </p>
+              </div>
+
+              <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-5">
+                <div class="w-11 h-11 rounded-xl bg-[#D4A64E]/20 text-[#D4A64E] flex items-center justify-center mb-3">
+                  <i data-lucide="hand-coins" class="w-6 h-6"></i>
+                </div>
+                <div class="text-xs font-bold text-[#D4A64E] uppercase">กลไกที่ 3</div>
+                <h3 class="text-lg font-bold text-white mt-0.5">Guarantee Help</h3>
+                <p class="text-sm sm:text-base text-slate-200 mt-2">
+                  เชื่อมต่อทางเลือกด้านหลักประกัน บุคคลหรือตำแหน่งเป็นประกัน และความช่วยเหลือจากกองทุนยุติธรรม เพื่อให้ฐานะทางเศรษฐกิจไม่เป็นเหตุหลักของการควบคุมตัว
+                </p>
+              </div>
+            </div>
+
+            <!-- Interactive Risk Level Switcher (Green / Yellow / Red) -->
+            <div class="bg-white text-[#182230] rounded-2xl p-6 shadow-lg">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div>
+                  <div class="text-sm font-bold text-[#B8893A]">จำลองการเชื่อมโยงระดับความเสี่ยงกับมาตรการที่ได้สัดส่วน</div>
+                  <div class="text-lg font-bold text-[#0F1E36]">เลือกดูแนวทางมาตรการตามผลการประเมิน 3 ระดับ</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" data-risk="green" class="risk-tier-btn px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white shadow-sm transition">ระดับสีเขียว</button>
+                  <button type="button" data-risk="yellow" class="risk-tier-btn px-4 py-2 rounded-xl text-sm font-bold bg-amber-100 text-amber-900 hover:bg-amber-200 transition">ระดับสีเหลือง</button>
+                  <button type="button" data-risk="red" class="risk-tier-btn px-4 py-2 rounded-xl text-sm font-bold bg-rose-100 text-rose-900 hover:bg-rose-200 transition">ระดับสีแดง</button>
+                </div>
+              </div>
+              <div id="riskTierOutput" class="rounded-xl p-4 bg-emerald-50 border border-emerald-200 text-base text-[#182230]">
+                <!-- Populated by JS -->
+              </div>
+              <p class="text-xs sm:text-sm text-[#526072] mt-3">
+                ข้อควรระวังเชิงหลักการ: แบบประเมินเป็นข้อมูลประกอบการใช้ดุลพินิจเบื้องต้นเท่านั้น ต้องผ่านการทดสอบความแม่นยำ ตรวจสอบอคติ และเปิดเผยเหตุผล โดยเจ้าหน้าที่ยังคงเป็นผู้ตัดสินใจตามกฎหมาย
+              </p>
+            </div>
+          </div>
+
+          <!-- TAB 3: REAL B-RIGHT PRESENTATION & WORKSHOP PHOTOS -->
+          <div id="brightPhotosPane" class="hidden flex-1 flex-col justify-center py-2">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div class="bg-white/10 border border-white/15 rounded-2xl overflow-hidden flex flex-col">
+                <button type="button" data-zoom-caption="บรรยากาศการนำเสนอผลงานนวัตกรรม B-RIGHT ระบบช่วยประเมินการปล่อยชั่วคราว 48 ชั่วโมง" class="zoom-img-btn block overflow-hidden aspect-[16/10] w-full">
+                  <img src="images/bright_stage.jpg" alt="การนำเสนอผลงานนวัตกรรม B-RIGHT บนเวที" class="w-full h-full object-cover hover:scale-105 transition duration-300" />
+                </button>
+                <div class="p-4">
+                  <div class="text-sm font-bold text-[#D4A64E]">การนำเสนอผลงาน B-RIGHT บนเวที</div>
+                  <p class="text-sm text-slate-200 mt-1">แสดงสถาปัตยกรรม 3 เครื่องยนต์ (Risk Assessment, Government Data, Guarantee Help) และเป้าหมายปล่อยตัวชั่วคราวภายใน 48 ชั่วโมง (คลิกภาพเพื่อขยาย)</p>
+                </div>
+              </div>
+              <div class="bg-white/10 border border-white/15 rounded-2xl overflow-hidden flex flex-col">
+                <button type="button" data-zoom-caption="กิจกรรมระดมสมองและพัฒนาต้นแบบ B-RIGHT โดยสมาชิกกลุ่มที่ 2 (กลุ่มกาสะลอง)" class="zoom-img-btn block overflow-hidden aspect-[16/10] w-full">
+                  <img src="images/group2_workshop.jpg" alt="สมาชิกกลุ่มที่ 2 กลุ่มกาสะลองร่วมกิจกรรมถอดบทเรียน" class="w-full h-full object-cover hover:scale-105 transition duration-300" />
+                </button>
+                <div class="p-4">
+                  <div class="text-sm font-bold text-[#D4A64E]">ทีมกลุ่มที่ 2 (กลุ่มกาสะลอง) · กิจกรรมถอดบทเรียน</div>
+                  <p class="text-sm text-slate-200 mt-1">บรรยากาศการทำงานกลุ่มร่วมกันออกแบบแนวคิดและพัฒนาต้นแบบนวัตกรรม B-RIGHT เพื่อลดอุปสรรคการเข้าถึงสิทธิปล่อยชั่วคราว (คลิกภาพเพื่อขยาย)</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: ALL 5 GROUP INNOVATIONS INTERACTIVE EXPLORER + ONE-PAGE INFOGRAPHIC -->
+      <section class="slide-panel absolute inset-0 flex-col bg-[#F4F6FA] overflow-y-auto slide-scroll px-6 md:px-12 lg:px-16 py-8" data-slide="8">
+        <div class="w-full flex-1 flex flex-col justify-center">
+          <div class="anim-stagger delay-1 mb-5 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+            <div>
+              <span class="text-sm font-bold tracking-wide text-[#B8893A] uppercase">08 · ผลงานกิจกรรมถอดบทเรียนครบทั้ง 5 กลุ่ม</span>
+              <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F1E36] mt-1">
+                5 ข้อเสนอนวัตกรรม ครอบคลุมตลอดเส้นทางความยุติธรรมของประชาชน
+              </h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-xl bg-white p-1 border border-slate-200 shadow-sm">
+                <button id="groupViewExplorerBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-sm font-bold bg-[#0F1E36] text-white transition">เจาะลึกรายกลุ่ม (5 กลุ่ม)</button>
+                <button id="groupViewOnepageBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold text-[#526072] hover:text-[#0F1E36] transition">ภาพรวม One-Page</button>
+              </div>
+              <a href="https://drive.google.com/drive/folders/1BC972IiFt2DIxcPwta3p__bmKJvwh4kk" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8F1E1] text-[#8E6520] border border-[#D4A64E]/50 hover:bg-[#D4A64E] hover:text-[#0F1E36] text-sm font-bold transition">
+                <i data-lucide="folder-open" class="w-4 h-4"></i>
+                <span>เอกสารภาพรวม</span>
+              </a>
+            </div>
+          </div>
+
+          <div id="groupExplorerWrap">
+            <div id="groupTabs" class="anim-stagger delay-2 flex flex-wrap gap-2.5 mb-5">
+              <!-- Populated by JS -->
+            </div>
+
+            <div id="groupDetailPanel" class="anim-stagger delay-3 bg-white rounded-2xl p-6 md:p-8 shadow-md border border-slate-200/80">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div id="groupOnepageWrap" class="hidden bg-white rounded-2xl p-5 md:p-6 shadow-md border border-slate-200/80">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <div class="text-sm font-bold text-[#B8893A]">อินโฟกราฟิกสรุปภาพรวม ยธต. 1 (One-Page)</div>
+                <div class="text-lg font-bold text-[#0F1E36]">5 แนวคิดนวัตกรรมขับเคลื่อนกระบวนการยุติธรรมยุคดิจิทัล: ฟ้อง · ปล่อย · เช็ค · เคลียร์ · แคร์</div>
+              </div>
+              <span class="text-xs font-semibold text-[#526072]">คลิกที่ภาพเพื่อขยายดูรายละเอียดเต็มหน้าจอ</span>
+            </div>
+            <button type="button" data-zoom-caption="อินโฟกราฟิกสรุป 5 แนวคิดนวัตกรรมขับเคลื่อนกระบวนการยุติธรรมยุคดิจิทัล (ยธต. 1)" class="zoom-img-btn block w-full rounded-xl overflow-hidden border border-slate-200 shadow-sm bg-slate-50">
+              <img src="images/onepage_yothoto1.jpg" alt="One-Page 5 แนวคิดนวัตกรรม ยธต. 1" class="w-full max-h-[430px] object-contain mx-auto hover:scale-[1.01] transition duration-300" />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: COMMON FINDINGS & 6 BENEFITS -->
+      <section class="slide-panel absolute inset-0 flex-col bg-white overflow-y-auto slide-scroll px-6 md:px-12 lg:px-16 py-8" data-slide="9">
+        <div class="w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-5 anim-stagger delay-2 order-2 lg:order-1 space-y-4">
+            <button type="button" data-zoom-caption="การทำงานเป็นทีมและกิจกรรมถอดบทเรียน กลุ่มที่ 2 (กลุ่มกาสะลอง)" class="zoom-img-btn group relative block w-full rounded-2xl overflow-hidden shadow-lg border border-slate-200 aspect-[16/10] text-left">
+              <img src="images/group2_workshop.jpg" alt="การทำงานกลุ่มถอดบทเรียน ยธต. 1" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0F1E36]/90 to-transparent px-4 py-2.5 text-sm font-semibold text-white">การทำงานเป็นทีมและถอดบทเรียนข้ามหน่วยงาน (กลุ่มที่ 2)</div>
+            </button>
+            <button type="button" data-zoom-caption="กิจกรรมสานสัมพันธ์สร้างเครือข่ายบุคลากรในกระบวนการยุติธรรม ยธต. 1" class="zoom-img-btn group relative block w-full rounded-2xl overflow-hidden shadow-lg border border-slate-200 aspect-[16/10] text-left">
+              <img src="images/network_activity.jpg" alt="กิจกรรมสานสัมพันธ์เครือข่าย ยธต. 1" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0F1E36]/90 to-transparent px-4 py-2.5 text-sm font-semibold text-white">เครือข่ายความร่วมมือและมิตรภาพระหว่างบุคลากร ยธต. 1</div>
+            </button>
+          </div>
+
+          <div class="lg:col-span-7 space-y-5 order-1 lg:order-2">
+            <div class="anim-stagger delay-1 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div>
+                <span class="text-sm font-bold tracking-wide text-[#B8893A] uppercase">09 · ข้อค้นพบร่วมและประโยชน์ที่ได้รับ</span>
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F1E36] mt-1">
+                  องค์ประกอบร่วม 5 ด้าน และประโยชน์หลัก 6 ประการ
+                </h2>
+              </div>
+            </div>
+
+            <div class="inline-flex rounded-xl bg-[#F4F6FA] p-1 border border-slate-200">
+              <button id="synthesisTabCommon" type="button" class="px-4 py-1.5 rounded-lg text-sm font-bold bg-[#0F1E36] text-white transition">องค์ประกอบร่วม 5 ด้าน</button>
+              <button id="synthesisTabBenefits" type="button" class="px-4 py-1.5 rounded-lg text-sm font-semibold text-[#526072] hover:text-[#0F1E36] transition">ประโยชน์ที่ได้รับ 6 ด้าน</button>
+            </div>
+
+            <div id="synthesisContent" class="space-y-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: 5-STEP IMPLEMENTATION ROADMAP (INTERACTIVE STEPPER) -->
+      <section class="slide-panel absolute inset-0 flex-col bg-[#F4F6FA] overflow-y-auto slide-scroll px-6 md:px-12 lg:px-16 py-8" data-slide="10">
+        <div class="w-full flex-1 flex flex-col justify-center">
+          <div class="anim-stagger delay-1 mb-6">
+            <span class="text-sm font-bold tracking-wide text-[#B8893A] uppercase">10 · แนวทางประยุกต์ใช้ในการปฏิบัติงาน</span>
+            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F1E36] mt-1">
+              5 ขั้นตอนนำความรู้กลับไปขับเคลื่อนจริงในหน่วยงาน
+            </h2>
+            <p class="text-base text-[#526072] mt-1">คลิกแต่ละขั้นตอนเพื่อดูรายละเอียดการลงมือปฏิบัติและตัวชี้วัดสำคัญ</p>
+          </div>
+
+          <div id="roadmapStepsBar" class="anim-stagger delay-2 grid grid-cols-1 sm:grid-cols-5 gap-3 mb-6">
+            <!-- Populated by JS -->
+          </div>
+
+          <div id="roadmapStepDetail" class="anim-stagger delay-3 bg-white rounded-2xl p-7 md:p-8 shadow-md border border-slate-200/80">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: CLOSING & TAKEAWAYS -->
+      <section class="slide-panel absolute inset-0 flex-col justify-start bg-[#0F1E36] text-white overflow-y-auto slide-scroll px-6 md:px-12 lg:px-16 py-6 md:py-8" data-slide="11">
+        <div class="w-full max-w-6xl mx-auto my-auto">
+          <div class="anim-stagger delay-1 inline-flex items-center gap-2 text-sm font-bold tracking-wider text-[#D4A64E] uppercase mb-2">
+            <i data-lucide="compass" class="w-4 h-4"></i>
+            <span>บทสรุป · หลักสูตรการบริหารงานยุติธรรมระดับต้น รุ่นที่ 1 (ยธต. 1)</span>
+          </div>
+
+          <h2 class="anim-stagger delay-2 text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-4">
+            พัฒนางานยุติธรรมอย่างเป็นระบบ ตรวจสอบได้ และตอบสนองประชาชนได้ตรงจุด
+          </h2>
+
+          <div class="anim-stagger delay-2 gold-rule mb-5"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch mb-5">
+            <div class="lg:col-span-8 space-y-4">
+              <div class="anim-stagger delay-2 bg-white/10 border border-white/15 rounded-2xl p-5 flex items-start gap-4">
+                <span class="w-9 h-9 rounded-full bg-[#D4A64E] text-[#0F1E36] font-bold flex items-center justify-center shrink-0">1</span>
+                <p class="text-base sm:text-lg text-slate-100">
+                  การพัฒนางานยุติธรรมไม่ได้จำกัดอยู่ที่การปรับกฎหมายหรือการนำเทคโนโลยีมาใช้ แต่ต้องเริ่มจากความเข้าใจปัญหาของประชาชนอย่างแท้จริง
+                </p>
+              </div>
+              <div class="anim-stagger delay-3 bg-white/10 border border-white/15 rounded-2xl p-5 flex items-start gap-4">
+                <span class="w-9 h-9 rounded-full bg-[#D4A64E] text-[#0F1E36] font-bold flex items-center justify-center shrink-0">2</span>
+                <p class="text-base sm:text-lg text-slate-100">
+                  ออกแบบกระบวนงานที่เป็นธรรม เชื่อมโยงข้อมูลอย่างปลอดภัย คงการกำกับดูแลโดยมนุษย์ และสร้างความร่วมมือข้ามหน่วยงาน
+                </p>
+              </div>
+              <div class="anim-stagger delay-4 bg-white/10 border border-white/15 rounded-2xl p-5 flex items-start gap-4">
+                <span class="w-9 h-9 rounded-full bg-[#D4A64E] text-[#0F1E36] font-bold flex items-center justify-center shrink-0">3</span>
+                <p class="text-base sm:text-lg text-slate-100">
+                  เริ่มจากปัญหาที่มีข้อมูลรองรับ ทดลองต้นแบบในขนาดเล็ก ประเมินผลกระทบต่อสิทธิ และปรับปรุงร่วมกับผู้เกี่ยวข้องก่อนขยายผล
+                </p>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 anim-stagger delay-4 bg-gradient-to-br from-[#1E3A5F] to-[#091324] border border-[#D4A64E]/40 rounded-2xl p-6 flex flex-col justify-between">
+              <div>
+                <div class="w-12 h-12 rounded-xl bg-[#D4A64E]/20 text-[#D4A64E] flex items-center justify-center mb-4">
+                  <i data-lucide="handshake" class="w-6 h-6"></i>
+                </div>
+                <div class="text-xs font-bold text-[#D4A64E] uppercase tracking-wider">ก้าวต่อไป</div>
+                <h3 class="text-xl font-bold text-white mt-1 mb-2">ต่อยอดเครือข่ายและนวัตกรรม ยธต. 1</h3>
+                <p class="text-sm sm:text-base text-slate-200">
+                  คัดเลือกปัญหาเร่งด่วนในขอบเขตอำนาจของหน่วยงาน เพื่อทดลองพัฒนาต้นแบบและเชื่อมโยงการทำงานร่วมกับเครือข่ายบุคลากรทั้ง 55 คน
+                </p>
+              </div>
+              <div class="mt-6 space-y-2.5">
+                <a href="https://bandin1990.github.io/B-RIGHT/" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#D4A64E] text-[#0F1E36] font-bold text-sm hover:bg-[#e5ba67] transition">
+                  <i data-lucide="external-link" class="w-4 h-4"></i>
+                  <span>เปิดระบบต้นแบบ B-RIGHT</span>
+                </a>
+                <button id="restartDeckBtn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/20 transition">
+                  <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                  <span>กลับไปหน้าแรก</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="anim-stagger delay-5 bg-white/10 border border-white/15 rounded-2xl p-4 mb-5">
+            <div class="text-xs font-bold text-[#D4A64E] uppercase mb-2.5 flex items-center gap-2">
+              <i data-lucide="folder-open" class="w-4 h-4"></i>
+              <span>คลังเอกสารประกอบการฝึกอบรมและผลงานทั้ง 5 กลุ่ม (Google Drive)</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <a href="https://drive.google.com/drive/folders/1BC972IiFt2DIxcPwta3p__bmKJvwh4kk" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl bg-[#D4A64E] text-[#0F1E36] font-bold text-sm hover:bg-[#e5ba67] transition">ภาพรวม ยธต. 1</a>
+              <a href="https://drive.google.com/drive/folders/1j2RyVT0Fk2g5PANPFJNeTjuPzn5uRDEF" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/20 transition">กลุ่มการะเวก</a>
+              <a href="https://drive.google.com/drive/folders/1lSk76xdG20vLuZeuuR-EiXuE0-bGBklq" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/20 transition">กลุ่มกาสะลอง (B-RIGHT)</a>
+              <a href="https://drive.google.com/drive/folders/12b8zuXhtYuzAGFDbR1XW5AHNI8VV-al3" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/20 transition">กลุ่มจามจุรี</a>
+              <a href="https://drive.google.com/drive/folders/1x6yBmjODIl4b56pd9SeSjoMJva79CCnM" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/20 transition">กลุ่มปาริชาติ</a>
+              <a href="https://drive.google.com/drive/folders/1sNk1dc_gu1xhF4LEcFBWDCgFUr2p7aFK" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/20 transition">กลุ่มพุทธรักษา</a>
+            </div>
+          </div>
+
+          <div class="text-sm text-slate-400">
+            สถาบันพัฒนาบุคลากรในกระบวนการยุติธรรม สำนักงานกิจการยุติธรรม · รายงานสรุปผลการฝึกอบรม ยธต. 1 (พ.ศ. 2569)
+          </div>
+        </div>
+      </section>
+
+    <div id="presenterDock" aria-label="ผู้บรรยายการ์ตูน">
+<div id="presenterAvatar" title="ลากตัวการ์ตูนไปยังตำแหน่งที่ต้องการ">
+<div class="presenter-portrait"><img src="images/presenter-avatar.png" draggable="false" alt="ภาพการ์ตูนผู้บรรยาย บัณฑิต หอมเกษ">
+<div id="presenterLipSprite" aria-hidden="true"><span></span></div></div>
+</div><div id="presenterControls"><button class="presenter-only-icon" id="presenterReplay" type="button" title="เริ่มใหม่ตั้งแต่สไลด์แรก" aria-label="เริ่มใหม่ตั้งแต่สไลด์แรก">↻</button><button class="presenter-only-icon" id="presenterPlay" type="button" title="เล่นบรรยายต่อเนื่อง" aria-label="เล่นบรรยายต่อเนื่อง">▶</button><button class="presenter-only-icon" id="presenterHide" type="button" title="ซ่อนตัวการ์ตูน (เสียงยังเล่นต่อ)" aria-label="ซ่อนตัวการ์ตูน">×</button></div>
+<span id="presenterStatus" role="status" aria-live="polite"></span><audio id="presenterAudio" preload="auto"></audio></div>
+</main>
+
+
+    <!-- Collapsible Speaker Notes Drawer -->
+    <div id="notesDrawer" class="hidden bg-[#0F1E36] text-slate-100 border-t-2 border-[#D4A64E] px-6 py-4 shrink-0 z-20 max-h-40 overflow-y-auto slide-scroll">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <div class="text-xs font-bold text-[#D4A64E] uppercase mb-1 flex items-center gap-1.5">
+            <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+            <span>บันทึกคำบรรยายสำหรับผู้นำเสนอ (Speaker Notes)</span>
+          </div>
+          <p id="notesText" class="text-sm sm:text-base text-slate-200"></p>
+        </div>
+        <button id="closeNotesBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation Footer -->
+    <footer class="h-14 px-4 md:px-6 bg-white border-t border-slate-200 flex items-center justify-between gap-3 shrink-0 z-20">
+      <button id="prevSlideBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-[#1E3A5F] bg-[#F4F6FA] hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition">
+        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        <span>ก่อนหน้า</span>
+      </button>
+
+      <div id="dotIndicators" class="flex items-center gap-1.5 overflow-x-auto py-1">
+        <!-- Populated by JS -->
+      </div>
+
+      <button id="nextSlideBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-[#0F1E36] text-white hover:bg-[#1E3A5F] disabled:opacity-40 disabled:cursor-not-allowed transition">
+        <span>ถัดไป</span>
+        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+      </button>
+    </footer>
+  </div>
+
+
+  <!-- Voice Status Toast -->
+  <div id="voiceToast" class="hidden fixed bottom-16 right-5 z-40 px-4 py-2.5 rounded-xl bg-[#0F1E36] text-white border border-[#D4A64E]/60 shadow-xl text-sm font-medium flex items-center gap-2.5">
+    <span class="w-2.5 h-2.5 rounded-full bg-[#D4A64E] animate-pulse"></span>
+    <span id="voiceToastText">กำลังบรรยายเสียงสไลด์นี้...</span>
+  </div>
+
+  <!-- Fullscreen Image Lightbox Modal -->
+  <div id="imageLightbox" class="hidden fixed inset-0 z-50 bg-[#091324]/92 backdrop-blur-sm flex items-center justify-center p-4 md:p-8">
+    <div class="relative max-w-5xl w-full flex flex-col items-center">
+      <button id="closeLightboxBtn" type="button" class="self-end mb-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-semibold transition">
+        <i data-lucide="x" class="w-4 h-4"></i>
+        <span>ปิดภาพ (Esc)</span>
+      </button>
+      <img id="lightboxImg" src="" alt="" class="max-h-[78vh] max-w-full rounded-2xl shadow-2xl border border-white/20 object-contain" />
+      <p id="lightboxCaption" class="text-sm sm:text-base text-slate-200 mt-3 text-center font-medium"></p>
+    </div>
+  </div>
+
+  <script src="narration/presenter-data.js"></script>
+  <script src="presenter.js"></script>
+  <script>
+    const SLIDES_META = [
+      {
+        short: "ปกนำเสนอ",
+        title: "หลักสูตรการบริหารงานยุติธรรมระดับต้น รุ่นที่ 1 (ยธต. 1)",
+        notes: "สวัสดีครับ วันนี้ขออนุญาตนำเสนอรายงานสรุปผลการฝึกอบรมหลักสูตรการบริหารงานยุติธรรมระดับต้น รุ่นที่ 1 หรือ ยธต. 1 ภายใต้แนวคิดสรรค์สร้างนวัตกรรม อำนวยความยุติธรรมเพื่อประชาชน ระหว่างวันที่ 20 กรกฎาคม ถึง 1 กันยายน 2569 ครับ (อ้างอิง: รายงานสรุปผลการฝึกอบรม_ยธต1_2569.pdf หน้า 1–2)"
+      },
+      {
+        short: "ภาพรวมหลักสูตร",
+        title: "ภาพรวมหลักสูตร ยธต. 1 และตัวเลขสำคัญ",
+        notes: "หลักสูตรนี้จัดขึ้นรวม 15 วันทำการ หรือ 80 ชั่วโมง มีบุคลากรระดับต้นเข้าร่วม 55 คน จากหลายภาคส่วน ใช้รูปแบบผสมผสานทั้งพบปะ ออนไลน์ ลงพื้นที่ดูงาน 4 แห่ง และถอดบทเรียนเป็น 5 ข้อเสนอนวัตกรรมครับ (หน้า 2–3)"
+      },
+      {
+        short: "วัตถุประสงค์และโครงสร้าง",
+        title: "วัตถุประสงค์ โครงสร้าง 3 ส่วน และเนื้อหา 3 หมวด",
+        notes: "หลักสูตรวางเป้าหมายหลัก 3 ด้าน คือ เสริมสร้างสมรรถนะการบริหาร ส่งเสริมการคิดวิเคราะห์จัดทำข้อเสนอพัฒนางาน และสร้างเครือข่ายนักบริหารข้ามหน่วยงาน โดยจัดโครงสร้างเป็น 3 ส่วนและ 3 หมวดเนื้อหาครับ (หน้า 3)"
+      },
+      {
+        short: "6 แกนสาระสำคัญ",
+        title: "6 แกนความรู้หลักเชื่อมโยงนโยบาย สิทธิ และเทคโนโลยี",
+        notes: "สาระการเรียนรู้ครอบคลุม 6 แกนสำคัญ ตั้งแต่กรอบ Ends–Ways–Means หลักสิทธิมนุษยชนและความได้สัดส่วน การคิดเชิงระบบ วิธีคิดเพื่อเป้าหมาย การสื่อสารข้ามหน่วยงาน ไปจนถึงการใช้ AI อย่างมีมนุษย์กำกับครับ (หน้า 3–6)"
+      },
+      {
+        short: "ศึกษาดูงาน 4 แห่ง",
+        title: "ผลการศึกษาดูงาน 4 หน่วยงาน (3–5 สิงหาคม 2569)",
+        notes: "ผู้เข้าอบรมลงพื้นที่ศึกษาดูงาน 4 แห่งใน กทม. และชลบุรี เพื่อเห็นการนำเทคโนโลยีสืบสวน ความปลอดภัยโลจิสติกส์ นวัตกรรมดิจิทัล และการคุ้มครองผู้สูงอายุไปใช้จริงในภารกิจครับ (หน้า 6–8)"
+      },
+      {
+        short: "5 หลักร่วมจากดูงาน",
+        title: "5 หลักร่วมจากพื้นที่จริงสู่การออกแบบทั้งระบบ",
+        notes: "ทั้ง 4 หน่วยงานมีหลักบริหารร่วมกัน 5 ประการ ยืนยันว่าการพัฒนางานยุติธรรมต้องออกแบบทั้งระบบ ตั้งแต่เทคโนโลยี กระบวนงาน บุคลากร และการคุ้มครองสิทธิครับ (หน้า 7–8)"
+      },
+      {
+        short: "โจทย์ปัญหากลุ่ม (B-RIGHT)",
+        title: "โจทย์ที่กลุ่มนำมาใช้นำเสนอนวัตกรรมเพื่อแก้ปัญหา (กลุ่มกาสะลอง)",
+        notes: "สไลด์นี้แสดงโจทย์ปัญหาหลักที่กลุ่มของเรานำมาใช้พัฒนานวัตกรรม B-RIGHT ครับ จะเห็นว่าผู้ต้องขังระหว่างสอบสวนเพิ่มขึ้นต่อเนื่องจาก 20,005 คนในปี 2567 เป็น 23,585 คนในปี 2569 โดยผลศึกษาในกลุ่มไม่เคยยื่นคำร้อง 215 คนพบว่า 74.42% ไม่มีหลักประกัน และ 20.47% ไม่ทราบสิทธิ นี่คือเหตุผลที่เราออกแบบระบบ B-RIGHT ในสไลด์ถัดไปครับ (หน้า 9)"
+      },
+      {
+        short: "โชว์ระบบ B-RIGHT",
+        title: "โชว์ระบบจริง B-RIGHT · กลุ่มกาสะลอง",
+        notes: "สไลด์นี้เปิดโชว์ระบบต้นแบบ B-RIGHT ของกลุ่มกาสะลองแบบอินเทอร์แอกทีฟครับ แนวคิดหลักคือเปลี่ยนจากการรอรับคำร้องขอปล่อยตัวชั่วคราว เป็นการแจ้งสิทธิ ประเมินความเสี่ยง (เขียว/เหลือง/แดง) เชื่อมข้อมูลรัฐ และเชื่อมความช่วยเหลือจากกองทุนยุติธรรมภายในกรอบเวลาควบคุมตัวครับ (หน้า 9)"
+      },
+      {
+        short: "ผลงาน 5 กลุ่ม",
+        title: "ผลงานกิจกรรมถอดบทเรียนครบทั้ง 5 กลุ่ม",
+        notes: "ผลงานทั้ง 5 กลุ่มครอบคลุมทุกช่วงปัญหาของประชาชน ตั้งแต่กลุ่มการเวก กลุ่มกาสะลอง (B-RIGHT) กลุ่มจามจุรี (CyberSafe SafeCheck) กลุ่มปาริชาติ (Clear Account) และกลุ่มพุทธรักษา (กรุงเทพปลอดภัย I Care U) ครับ (หน้า 8–11)"
+      },
+      {
+        short: "ข้อค้นพบร่วมและประโยชน์",
+        title: "องค์ประกอบร่วม 5 ด้าน และประโยชน์ที่ได้รับ 6 ด้าน",
+        notes: "ทุกกลุ่มมีโครงสร้างพื้นฐานร่วมกัน 5 ด้าน ได้แก่ การยืนยันตัวตนปลอดภัย บริการบูรณาการ การแลกเปลี่ยนข้อมูล การประเมินความเสี่ยง และกลไกติดตามผลที่ตรวจสอบได้ครับ (หน้า 11–12)"
+      },
+      {
+        short: "แนวทางประยุกต์ใช้ 5 ขั้น",
+        title: "5 ขั้นตอนนำความรู้กลับไปขับเคลื่อนในหน่วยงาน",
+        notes: "การนำผลอบรมไปใช้จริงควรเริ่มเป็นขั้นตอน ตั้งแต่เลือกปัญหาที่กระทบประชาชนชัด ทดลองขนาดเล็ก กำหนดมาตรฐานข้อมูล สร้างกลไกประสานงาน และวัดผลก่อนขยายผลครับ (หน้า 12)"
+      },
+      {
+        short: "บทสรุปและก้าวต่อไป",
+        title: "บทสรุป: ขับเคลื่อนงานยุติธรรมเพื่อประชาชน",
+        notes: "โดยสรุป หลักสูตร ยธต. 1 ช่วยเปลี่ยนความรู้เป็นข้อเสนอที่ทดลองและต่อยอดได้จริง เพื่อให้การพัฒนานวัตกรรมในกระบวนการยุติธรรมมีความเป็นไปได้ ตรวจสอบได้ และตอบสนองประชาชนได้ตรงจุด ขอบคุณครับ (หน้า 2, 12)"
+      }
+    ];
+
+    const PILLARS_DATA = [
+      {
+        num: "3.1",
+        icon: "building-2",
+        title: "การบริหารงานยุติธรรมที่ยึดประชาชนเป็นศูนย์กลาง",
+        summary: "มองปัญหาตลอดเส้นทางของประชาชน (ก่อน–ระหว่าง–หลังเข้าสู่กระบวนการ) และประสานการทำงานข้ามหน่วยงานผ่านบทบาทของสำนักงานกิจการยุติธรรม",
+        points: [
+          "ใช้กรอบ Ends–Ways–Means เริ่มจากเป้าหมายที่ประชาชนควรได้รับ กำหนดวิธีการที่เหมาะสม แล้วตรวจสอบทรัพยากร บุคลากร กฎหมาย ข้อมูล และเทคโนโลยี",
+          "วัดผลจากระยะเวลา ค่าใช้จ่าย ความเสมอภาค ความถูกต้อง และความเชื่อมั่นของประชาชน ไม่ใช่วัดเพียงจำนวนเรื่องที่แล้วเสร็จ"
+        ]
+      },
+      {
+        num: "3.2",
+        icon: "scale",
+        title: "สิทธิมนุษยชนและความสมดุลในกระบวนการยุติธรรม",
+        summary: "การใช้อำนาจรัฐที่กระทบเสรีภาพ ร่างกาย ทรัพย์สิน และข้อมูลส่วนบุคคล ต้องยึดหลักกฎหมายและตรวจสอบย้อนหลังได้",
+        points: [
+          "ตรวจสอบฐานอำนาจ วัตถุประสงค์ ความจำเป็น และความได้สัดส่วนก่อนใช้มาตรการทุกครั้ง พร้อมบันทึกเหตุผล",
+          "ยึดหลักสันนิษฐานไว้ก่อนว่าเป็นผู้บริสุทธิ์ ออกแบบบริการให้เข้าใจง่าย ไม่สร้างขั้นตอนหรือค่าใช้จ่ายเกินสมควร โดยเฉพาะกลุ่มเปราะบาง (ผู้ยากไร้ ผู้สูงอายุ ผู้พิการ ผู้อยู่ห่างไกล)"
+        ]
+      },
+      {
+        num: "3.3",
+        icon: "git-branch",
+        title: "การคิดเชิงระบบและนวัตกรรมทางสังคม",
+        summary: "ทบทวนแบบจำลองทางความคิด (Mental Model) และกำหนดปัญหาให้ถูกต้องก่อนออกแบบแนวทางแก้ไข",
+        points: [
+          "แยกปัญหาให้ชัด 3 ระดับ: นโยบาย (เป้าหมาย/กติกา) ปฏิบัติ (ขั้นตอน/ประสานงาน) และเทคนิค (เครื่องมือ/ระบบข้อมูล) เพื่อไม่ใช้เทคโนโลยีแก้ผิดจุด",
+          "คุณค่าของนวัตกรรมอยู่ที่ผลต่อผู้ใช้และสังคม: ศึกษาปัญหาจากผู้ใช้ → ออกแบบต้นแบบ → ทดลองในขอบเขตจำกัด → เก็บผลและปรับปรุงก่อนขยายผล"
+        ]
+      },
+      {
+        num: "3.4",
+        icon: "target",
+        title: "การพัฒนาวิธีคิดเพื่อบรรลุเป้าหมาย",
+        summary: "เปลี่ยนเป้าหมายกว้างให้เป็นแผนปฏิบัติการและผลลัพธ์ที่ติดตามประเมินได้จริง",
+        points: [
+          "กำหนดปัญหา กลุ่มประชาชนที่ได้รับผลกระทบ และสภาพที่ต้องการให้ชัด แล้วเชื่อมโยงกิจกรรม ผู้รับผิดชอบ ทรัพยากร ระยะเวลา และตัวชี้วัด",
+          "ทบทวนข้อจำกัดและสมมติฐานระหว่างดำเนินงาน ปรับวิธีการเมื่อข้อมูลใหม่ชี้ว่าวิธีเดิมไม่ตอบปัญหา โดยไม่เปลี่ยนเป้าหมายหลักอย่างไร้เหตุผล"
+        ]
+      },
+      {
+        num: "3.5",
+        icon: "messages-square",
+        title: "การสื่อสารเพื่อสร้างความร่วมมือ",
+        summary: "การสื่อสารที่มีประสิทธิผลคือรากฐานของการทำงานเป็นทีมและการประสานข้ามหน่วยงาน",
+        points: [
+          "ใช้ภาษาเหมาะกับผู้รับสาร แยกข้อเท็จจริงออกจากความเห็น เปิดโอกาสซักถาม และตรวจสอบความเข้าใจกลับ (การส่งหนังสือไม่ได้แปลว่าเข้าใจตรงกัน)",
+          "กำหนดผู้ประสานงาน ช่องทาง กรอบเวลา และรูปแบบข้อมูลร่วมกัน เมื่อเห็นต่างให้ยึดเป้าหมายร่วมและผลกระทบต่อประชาชนเป็นหลัก"
+        ]
+      },
+      {
+        num: "3.6",
+        icon: "cpu",
+        title: "เทคโนโลยีดิจิทัลและความเสี่ยงที่เกี่ยวข้อง",
+        summary: "ใช้เทคโนโลยีลดเวลาวิเคราะห์ข้อมูลจำนวนมาก แต่ต้องมาพร้อมธรรมาภิบาลและการกำกับดูแลโดยมนุษย์",
+        points: [
+          "ผลจากระบบปัญญาประดิษฐ์ (AI) เป็นเพียงข้อมูลประกอบการตัดสินใจ ไม่ใช่ข้อยุติ เจ้าหน้าที่ต้องตรวจสอบกับข้อมูลต้นฉบับและระวังอคติจากข้อมูลฝึกสอน",
+          "กำหนดสิทธิการเข้าถึง การเก็บรักษา การส่งต่อ การทำลายข้อมูล บันทึกการใช้งาน และมาตรการรับมือข้อมูลรั่วไหลหรือมัลแวร์"
+        ]
+      }
+    ];
+
+    const VISITS_DATA = [
+      {
+        date: "3 ส.ค. 2569",
+        place: "สถาบันการสอบสวนคดีพิเศษ",
+        topic: "การใช้เทคโนโลยีในการสืบสวนและยุทธวิธีปฏิบัติการ",
+        icon: "radar",
+        photo: "images/visit_dsi.jpg",
+        highlights: [
+          "ประยุกต์ใช้เครื่องมือวิเคราะห์ความเชื่อมโยงข้อมูล การตรวจจับใบหน้าและป้ายทะเบียน การสรุปเอกสารคดี กล้องวงจรปิดแจ้งเตือน โดรน และห้องบัญชาการ",
+          "พัฒนาขีดความสามารถในการดูแลระบบและข้อมูลด้วยตนเองเพื่อลดภาระค่าลิขสิทธิ์และข้อจำกัดการเชื่อมต่อ",
+          "กำหนดมาตรการรักษาความลับข้อมูลคดี แบ่งสิทธิเข้าถึง และคงความรับผิดชอบของพนักงานสอบสวนในการยืนยันผลลัพธ์"
+        ]
+      },
+      {
+        date: "4 ส.ค. 2569",
+        place: "ท่าเรือแหลมฉบัง",
+        topic: "นวัตกรรมด้านความปลอดภัยในระบบโลจิสติกส์",
+        icon: "ship",
+        photo: "images/visit_laemchabang.jpg",
+        highlights: [
+          "เชื่อมโยงข้อมูลจากหลายจุด กำหนดโซนและระดับการเข้าถึง เฝ้าระวังเหตุผิดปกติ และมีแผนตอบสนองโดยไม่ให้การดำเนินงานหลักสะดุด",
+          "นำหลักการจัดการความเสี่ยงตามระดับมาปรับใช้กับงานยุติธรรม แยกเหตุปกติออกจากกรณีที่ต้องตรวจสอบเพิ่มเติม",
+          "ออกแบบมาตรการจากข้อมูลหน้างานจริง เพื่อสร้างสมดุลระหว่างความปลอดภัย ความรวดเร็ว และภาระของผู้ใช้บริการ"
+        ]
+      },
+      {
+        date: "4 ส.ค. 2569",
+        place: "AIS Evolution Experience Center",
+        topic: "การพัฒนาและสร้างสรรค์นวัตกรรมดิจิทัล",
+        icon: "smartphone",
+        photo: "images/visit_ais.jpg",
+        highlights: [
+          "เรียนรู้กระบวนการพัฒนานวัตกรรมตั้งแต่เข้าใจปัญหาผู้ใช้ ออกแบบแนวทาง ทำต้นแบบ และทดลองก่อนลงทุนระบบขนาดใหญ่",
+          "สำหรับหน่วยงานยุติธรรม ควรเริ่มจากขั้นตอนที่ประชาชนล่าช้า ต้องกรอกข้อมูลซ้ำ หรือไม่ทราบสถานะเรื่อง",
+          "ทดลองกับผู้ใช้กลุ่มเล็กเพื่อตรวจความเข้าใจ ความสะดวก ความปลอดภัย และผลกระทบต่อผู้ที่มีข้อจำกัดด้านอุปกรณ์หรือทักษะดิจิทัล"
+        ]
+      },
+      {
+        date: "5 ส.ค. 2569",
+        place: "ศูนย์พัฒนาฯ ผู้สูงอายุบ้านบางละมุง",
+        topic: "การคุ้มครองผู้สูงอายุและบทบาทภาครัฐกับเครือข่าย",
+        icon: "heart-handshake",
+        photo: "images/visit_banglamung.jpg",
+        highlights: [
+          "ปัญหาของกลุ่มเปราะบางครอบคลุมสุขภาพ ที่อยู่อาศัย รายได้ ครอบครัว และการเข้าถึงสิทธิ ไม่อาจพึ่งหน่วยงานเดียวได้",
+          "เชื่อมโยงข้อมูลและความร่วมมือระหว่างหน่วยงานรัฐ ท้องถิ่น ชุมชน ครอบครัว และอาสาสมัคร",
+          "ให้ความสำคัญกับการคัดกรองความต้องการรายบุคคล การส่งต่อข้อมูลที่จำเป็น การติดตามต่อเนื่อง และช่องทางแจ้งเหตุที่ใช้งานสะดวก"
+        ]
+      }
+    ];
+
+    const RISK_TIERS = {
+      green: {
+        boxClass: "bg-emerald-50 border-emerald-200",
+        title: "ระดับสีเขียว · ความเสี่ยงต่ำ",
+        text: "สนับสนุนการปล่อยตัวชั่วคราวโดยเร็วที่สุดเป็นหลัก โดยอาจไม่ต้องวางหลักประกันหรือใช้เงื่อนไขที่ได้สัดส่วนน้อยที่สุด เพื่อให้ผู้ต้องหายังคงประกอบอาชีพและดูแลครอบครัวได้ตามปกติ"
+      },
+      yellow: {
+        boxClass: "bg-amber-50 border-amber-200",
+        title: "ระดับสีเหลือง · ความเสี่ยงปานกลาง",
+        text: "เชื่อมโยงกลไก Guarantee Help เสนอทางเลือกด้านหลักประกัน บุคคลหรือตำแหน่งเป็นประกัน เงื่อนไขการรายงานตัว หรือความช่วยเหลือจากกองทุนยุติธรรมในกรณีที่ปล่อยตัวได้แต่ขาดทุนทรัพย์"
+      },
+      red: {
+        boxClass: "bg-rose-50 border-rose-200",
+        title: "ระดับสีแดง · ความเสี่ยงสูง",
+        text: "พิจารณามาตรการควบคุมหรือเงื่อนไขเข้มงวดเท่าที่จำเป็นต่อการดำเนินคดีและการคุ้มครองสาธารณะ โดยเจ้าหน้าที่ต้องบันทึกและเปิดเผยเหตุผลประกอบการใช้ดุลพินิจอย่างโปร่งใสตรวจสอบได้"
+      }
+    };
+
+    const GROUPS_DATA = [
+      {
+        name: "กลุ่มการะเวก",
+        project: "การเข้าถึงกระบวนการยุติธรรมกรณีซื้อขายออนไลน์",
+        driveUrl: "https://drive.google.com/drive/folders/1j2RyVT0Fk2g5PANPFJNeTjuPzn5uRDEF",
+        icon: "shopping-bag",
+        problem: "ผลสำรวจอาชญากรรมภาคประชาชนพบผู้เสียหายฉ้อโกงหลอกลวง 738 ราย จากผู้ตอบ 1,237 ราย (59.7%) แต่แจ้งความตำรวจเพียง 152 ราย (12.3%) เนื่องจากขั้นตอนยุ่งยาก เสียเวลา และไม่คุ้มค่าใช้จ่าย",
+        solution: [
+          "ยื่นคำฟ้องคดีอาญากรณีซื้อขายออนไลน์ผ่านระบบอิเล็กทรอนิกส์ตามรูปแบบมาตรฐานที่ประชาชนใช้ได้ด้วยตนเอง",
+          "เชื่อมโยงและใช้รูปแบบคำฟ้องใกล้เคียงกันสำหรับคดีผู้บริโภค คดีอาญา และคดีแพ่งเกี่ยวเนื่องกับคดีอาญา",
+          "ลดภาระการนำตัวจำเลยมาศาลในวันไต่สวนมูลฟ้องตามแนวทางที่กลุ่มเสนอ และเพิ่มแรงป้องปราม"
+        ],
+        next: "ตรวจสอบฐานกฎหมาย เขตอำนาจศาล วิธีพิสูจน์ตัวตน มาตรฐานพยานหลักฐานอิเล็กทรอนิกส์ และช่องทางช่วยเหลือผู้ที่เข้าไม่ถึงระบบดิจิทัล"
+      },
+      {
+        name: "กลุ่มกาสะลอง",
+        project: "นวัตกรรม B-RIGHT: เพิ่มประสิทธิภาพการปล่อยตัวชั่วคราว",
+        driveUrl: "https://drive.google.com/drive/folders/1lSk76xdG20vLuZeuuR-EiXuE0-bGBklq",
+        icon: "shield-check",
+        hasLiveLink: true,
+        problem: "ผู้ต้องขังระหว่างสอบสวนเพิ่มจาก 20,005 คน (2567) เป็น 22,042 คน (2568) และ 23,585 คน (2569) โดยกลุ่มไม่เคยยื่นคำร้อง 215 คน พบว่า 74.42% ไม่มีหลักประกัน และ 20.47% ไม่ทราบว่าตนมีสิทธิ",
+        solution: [
+          "Risk Assessment: ใช้แบบประเมินความเสี่ยงมาตรฐานแบ่งระดับสีเขียว สีเหลือง สีแดง เพื่อเชื่อมมาตรการที่ได้สัดส่วน",
+          "Government Data: เชื่อมโยงข้อมูลภาครัฐที่จำเป็น ลดการยื่นเอกสารซ้ำและเพิ่มความรวดเร็วภายในกรอบเวลาควบคุมตัว",
+          "Guarantee Help: เชื่อมต่อทางเลือกหลักประกัน บุคคล/ตำแหน่งเป็นประกัน และความช่วยเหลือจากกองทุนยุติธรรม"
+        ],
+        next: "ทดสอบความแม่นยำและตรวจอคติของแบบประเมิน เปิดเผยเหตุผลประกอบดุลพินิจ โดยเจ้าหน้าที่ยังคงเป็นผู้ตัดสินใจตามกฎหมาย"
+      },
+      {
+        name: "กลุ่มจามจุรี",
+        project: "ทางรัฐ CyberSafe SafeCheck",
+        driveUrl: "https://drive.google.com/drive/folders/12b8zuXhtYuzAGFDbR1XW5AHNI8VV-al3",
+        icon: "shield-alert",
+        problem: "ข้อมูล ThaiPoliceOnline (1 มี.ค. 2565 – 18 ส.ค. 2569) มีคดีออนไลน์สะสม 1,378,059 คดี เสียหายมากกว่า 119,087 ล้านบาท โดยคดีหลอกกู้เงินและแอปดูดเงินเสียหายรวมมากกว่า 7,530 ล้านบาท",
+        solution: [
+          "บูรณาการในแอปทางรัฐ ให้ประชาชนตรวจใบอนุญาตผู้ให้บริการสินเชื่อ ลิงก์ และคิวอาร์โค้ดก่อนติดตั้งหรือกดลิงก์",
+          "อธิบายความเสี่ยงของสิทธิการเข้าถึง เช่น Accessibility Service และ SMS ด้วยภาษาที่เข้าใจง่าย พร้อมแนะนำวิธีรับมือและอายัดบัญชี",
+          "รับแจ้งเบาะแสโดยสมัครใจพร้อมปกปิดข้อมูลส่วนบุคคล โดยวางแผนพัฒนา 2 เส้นทาง (เทคนิค 1–24 เดือน และกฎหมาย/นโยบาย 18–36 เดือน)"
+        ],
+        next: "กำหนดเกณฑ์ความเสี่ยงที่อธิบายได้ ควบคุมผลแจ้งเตือนผิด ทดสอบในสภาพแวดล้อมจำกัด และสื่อสารขอบเขตการตรวจสอบให้ชัดเจน"
+      },
+      {
+        name: "กลุ่มปาริชาติ",
+        project: "นวัตกรรม Clear Account (คุ้มครองผู้สุจริตถูกระงับบัญชี)",
+        driveUrl: "https://drive.google.com/drive/folders/1x6yBmjODIl4b56pd9SeSjoMJva79CCnM",
+        icon: "landmark",
+        problem: "ประชาชนผู้สุจริตที่บัญชีถูกระงับหรืออายัดเพราะเชื่อมโยงบัญชีต้องสงสัย ต้องเดินทางข้ามจังหวัด เตรียมเอกสารหลายชุด และรอผลโดยไม่ทราบกรอบเวลา ส่งผลกระทบต่อการดำรงชีพ",
+        solution: [
+          "Declare Online & Flexible Jurisdiction: ยืนยันตัวตนด้วย Digital ID ยื่นคำร้องออนไลน์ และเลือกพบพนักงานสอบสวน ณ จุดที่สะดวก",
+          "One Stop Service Interconnection: เชื่อมข้อมูลตำรวจ หน่วยงานด้านการเงิน และสถาบันการเงินที่เกี่ยวข้อง",
+          "Fast track Investigation & Universal Clearance: ตรวจสอบตามมาตรฐานเดียวกันและส่งคำสั่งปลดระงับไปยังสถาบันการเงินทางอิเล็กทรอนิกส์"
+        ],
+        next: "กำหนดกรอบเวลา ผู้มีอำนาจพิจารณา มาตรฐานพยานหลักฐาน ช่องทางอุทธรณ์ และปรับระเบียบข้อตกลงแลกเปลี่ยนข้อมูลอิเล็กทรอนิกส์"
+      },
+      {
+        name: "กลุ่มพุทธรักษา",
+        project: "กรุงเทพปลอดภัย I Care U (ช่องทางดิจิทัลเสริม 191)",
+        driveUrl: "https://drive.google.com/drive/folders/1sNk1dc_gu1xhF4LEcFBWDCgFUr2p7aFK",
+        icon: "siren",
+        problem: "ช่องทางรับแจ้งเหตุฉุกเฉิน 191 ในกรุงเทพมหานครมีข้อจำกัดเรื่องคู่สายเต็ม รอสายนาน สายไม่ฉุกเฉิน และกรณีผู้แจ้งตื่นตระหนกหรือไม่สามารถพูดและระบุตำแหน่งได้ชัดเจน",
+        solution: [
+          "ยืนยันตัวตนผ่าน ThaID กำหนดผู้ติดต่อฉุกเฉิน ระบุจุดหมายและเวลาที่คาดว่าจะถึง และเปิดติดตามตำแหน่งเป็นครั้งคราวโดยความยินยอม",
+          "หากไม่ยืนยันความปลอดภัยตามเวลา ระบบจะส่งแจ้งเตือนตามลำดับจากผู้ใช้ → ผู้ติดต่อฉุกเฉิน → ศูนย์ 191 ตามระดับความเสี่ยง",
+          "มีปุ่ม SOS ส่งตำแหน่งปัจจุบันทันทีเมื่อไม่สะดวกสื่อสารด้วยเสียง และลบข้อมูลตำแหน่งเมื่อหมดความจำเป็น"
+        ],
+        next: "กำหนดเกณฑ์แจ้งเตือน การยืนยันเหตุ การป้องกันการแจ้งเท็จ ความมั่นคงปลอดภัย และแนวทางบริการผู้ที่ไม่มีสมาร์ตโฟนหรืออินเทอร์เน็ต"
+      }
+    ];
+
+    const SYNTHESIS_COMMON = [
+      { title: "ระบบยืนยันตัวตนที่ปลอดภัย", body: "เช่น Digital ID และ ThaID เพื่อลดการเดินทางและการยื่นเอกสารซ้ำซ้อนโดยยังคงความน่าเชื่อถือทางกฎหมาย" },
+      { title: "ช่องทางบริการแบบบูรณาการ", body: "รวมศูนย์บริการที่ประชาชนเข้าถึงได้ง่ายในจุดเดียว เช่น แอปทางรัฐ หรือจุดบริการที่สะดวกใกล้บ้าน" },
+      { title: "การแลกเปลี่ยนข้อมูลตามอำนาจหน้าที่", body: "เชื่อมข้อมูลระหว่างหน่วยงานรัฐ ตำรวจ ศาล และสถาบันการเงินเท่าที่จำเป็นภายใต้มาตรฐานความปลอดภัย" },
+      { title: "ระบบประเมินความเสี่ยงที่เป็นธรรม", body: "ใช้เกณฑ์ชัดเจนแยกแยะระดับความเสี่ยงและจัดสรรมาตรการที่ได้สัดส่วน โดยมีมนุษย์เป็นผู้กำกับดูแล" },
+      { title: "กลไกติดตามผลที่ตรวจสอบได้", body: "กำหนดกรอบเวลาและสถานะที่ชัดเจน ลดความไม่แน่นอนและสามารถตรวจสอบย้อนหลังได้ทุกขั้นตอน" }
+    ];
+
+    const SYNTHESIS_BENEFITS = [
+      { title: "เข้าใจภาพรวมระบบยุติธรรมทั้งระบบ", body: "เห็นความเชื่อมโยงระหว่างนโยบาย กฎหมาย กระบวนงาน และผลกระทบจริงต่อประชาชน" },
+      { title: "ตระหนักถึงหลักสิทธิมนุษยชนและความได้สัดส่วน", body: "ยึดความจำเป็นและความได้สัดส่วนในการใช้มาตรการรัฐ พร้อมอธิบายเหตุผลที่ตรวจสอบได้" },
+      { title: "วิเคราะห์ปัญหาเชิงระบบก่อนออกแบบ", body: "แยกสาเหตุ อุปสรรค และผู้เกี่ยวข้องได้ชัดเจนก่อนตัดสินใจเลือกเครื่องมือแก้ปัญหา" },
+      { title: "ใช้เทคโนโลยีอย่างปลอดภัยและมีมนุษย์กำกับ", body: "นำข้อมูลและ AI มาเพิ่มประสิทธิภาพโดยไม่ละเลยความเป็นส่วนตัวและความมั่นคงปลอดภัย" },
+      { title: "พัฒนาทักษะสื่อสารและทำงานข้ามหน่วยงาน", body: "ฝึกการประสานความร่วมมือจริงผ่านกิจกรรมกลุ่ม การถอดบทเรียน และการศึกษาดูงาน" },
+      { title: "เกิดเครือข่ายบุคลากรข้ามภาคส่วน", body: "เชื่อมโยงบุคลากร 55 คนจากหลายหน่วยงานเพื่อแลกเปลี่ยนข้อมูล ประสบการณ์ และร่วมกันแก้ปัญหา" }
+    ];
+
+    const ROADMAP_STEPS = [
+      {
+        step: "ขั้นที่ 1",
+        title: "เลือกปัญหาที่กระทบประชาชนชัดเจน",
+        icon: "search",
+        desc: "รวบรวมข้อมูลจากเรื่องร้องเรียน ระยะเวลาบริการ ขั้นตอนที่ซ้ำซ้อน และภาระค่าใช้จ่าย เพื่อจัดลำดับปัญหาที่ควรแก้ไขก่อนเป็นอันดับแรก",
+        checklist: ["ใช้ข้อมูลจริงจากหน้างานและเรื่องร้องเรียน", "ระบุกลุ่มประชาชนที่ได้รับผลกระทบชัดเจน", "เลือกประเด็นที่อยู่ในขอบเขตอำนาจของหน่วยงาน"]
+      },
+      {
+        step: "ขั้นที่ 2",
+        title: "ทดลองแนวทางในขนาดเล็ก",
+        icon: "flask-conical",
+        desc: "จัดทำต้นแบบหรือโครงการนำร่องในหน่วยงานหรือพื้นที่จำกัด กำหนดกลุ่มผู้ใช้ เป้าหมาย และระยะเวลาทดลองให้ชัดเจนก่อนลงทุนขนาดใหญ่",
+        checklist: ["สร้างต้นแบบที่ตอบโจทย์ปัญหาจริง", "ทดสอบกับผู้ใช้กลุ่มเล็กเพื่อรับฟังข้อเสนอแนะ", "ควบคุมความเสี่ยงและปรับปรุงอย่างรวดเร็ว"]
+      },
+      {
+        step: "ขั้นที่ 3",
+        title: "กำหนดมาตรฐานข้อมูลและผู้รับผิดชอบ",
+        icon: "shield",
+        desc: "ระบุแหล่งข้อมูล สิทธิการเข้าถึง ผู้ตรวจสอบ ความรับผิดชอบ และวิธีบันทึกเหตุผลของการตัดสินใจ โดยเฉพาะเมื่อใช้ระบบดิจิทัลหรือปัญญาประดิษฐ์",
+        checklist: ["แบ่งสิทธิการเข้าถึงและรักษาความลับข้อมูล", "กำหนดผู้รับผิดชอบตรวจสอบผลลัพธ์ (Human-in-the-loop)", "บันทึกเหตุผลประกอบการตัดสินใจให้ตรวจสอบย้อนหลังได้"]
+      },
+      {
+        step: "ขั้นที่ 4",
+        title: "สร้างกลไกประสานงานระหว่างหน่วยงาน",
+        icon: "network",
+        desc: "กำหนดช่องทางประสานงาน ผู้ประสานหลัก กรอบเวลา และวิธีติดตามเรื่อง เพื่อให้ประชาชนไม่ต้องดำเนินการซ้ำหลายหน่วยงาน",
+        checklist: ["ระบุผู้ประสานหลักและช่องทางติดต่อชัดเจน", "ตกลงรูปแบบข้อมูลและกรอบเวลาการทำงานร่วมกัน", "ลดภาระการเดินทางและการยื่นเอกสารซ้ำของประชาชน"]
+      },
+      {
+        step: "ขั้นที่ 5",
+        title: "วัดผลจากมุมมองประชาชนและผู้ปฏิบัติงาน",
+        icon: "bar-chart-3",
+        desc: "ติดตามระยะเวลาดำเนินงาน จำนวนขั้นตอน ค่าใช้จ่าย ความถูกต้อง ความพึงพอใจ และผลกระทบต่อสิทธิ แล้วนำผลมาปรับปรุงก่อนขยายผล",
+        checklist: ["วัดผลครบทั้งเวลา ค่าใช้จ่าย ความถูกต้อง และสิทธิ", "รับฟังทั้งประชาชนผู้ใช้บริการและเจ้าหน้าที่หน้างาน", "ทบทวนผลร่วมกับหน่วยงานที่เกี่ยวข้องก่อนขยายพื้นที่"]
+      }
+    ];
+
+    // State
+    let currentSlide = 0;
+    let sidebarOpen = window.innerWidth >= 1024;
+    let notesOpen = false;
+    let autoplayActive = false;
+    let autoplayTimer = null;
+    let voiceEnabled = false;
+    const VOICE_RATES = [1.0, 1.05, 1.15];
+    let voiceRateIdx = 0;
+    let toastTimer = null;
+    let activePillar = 0;
+    let activeVisit = 0;
+    let activeGroup = 1; // Default to กลุ่มกาสะลอง (B-RIGHT) highlight or 0 — let's default 0 (การเวก) so users explore in order
+    let activeStep = 0;
+    let activeChartMode = "detainees";
+    let evidenceChart = null;
+    let kpiAnimated = false;
+
+    const slidePanels = Array.from(document.querySelectorAll(".slide-panel"));
+    const totalSlides = slidePanels.length;
+
+    // Elements
+    const sidebar = document.getElementById("sidebar");
+    const slideNavList = document.getElementById("slideNavList");
+    const dotIndicators = document.getElementById("dotIndicators");
+    const topProgressBar = document.getElementById("topProgressBar");
+    const headerBadge = document.getElementById("headerBadge");
+    const headerTitle = document.getElementById("headerTitle");
+    const prevSlideBtn = document.getElementById("prevSlideBtn");
+    const nextSlideBtn = document.getElementById("nextSlideBtn");
+    const notesDrawer = document.getElementById("notesDrawer");
+    const notesText = document.getElementById("notesText");
+    const autoplayBtn = document.getElementById("autoplayBtn");
+
+    function updateSidebarUI() {
+      if (sidebarOpen) {
+        sidebar.classList.remove("w-0", "border-r-0");
+        sidebar.classList.add("w-72", "border-r");
+      } else {
+        sidebar.classList.remove("w-72", "border-r");
+        sidebar.classList.add("w-0", "border-r-0");
+      }
+    }
+
+    function renderSidebarNav() {
+      slideNavList.innerHTML = SLIDES_META.map((item, idx) => {
+        const isActive = idx === currentSlide;
+        const isBright = idx === 7;
+        return `
+          <button type="button" data-goto="${idx}" class="w-full text-left px-3 py-2.5 rounded-xl flex items-center gap-3 transition text-sm ${
+            isActive
+              ? "bg-[#D4A64E] text-[#0F1E36] font-bold shadow-sm"
+              : "text-slate-300 hover:bg-white/10 hover:text-white"
+          }">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
+              isActive ? "bg-[#0F1E36] text-[#D4A64E]" : "bg-white/10 text-slate-300"
+            }">${String(idx + 1).padStart(2, "0")}</span>
+            <span class="truncate flex-1">${item.short}</span>
+            ${isBright ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${isActive ? "bg-[#0F1E36] text-[#D4A64E]" : "bg-[#D4A64E]/20 text-[#D4A64E]"}">LIVE</span>` : ""}
+          </button>
+        `;
+      }).join("");
+
+      slideNavList.querySelectorAll("button[data-goto]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          goToSlide(Number(btn.dataset.goto));
+          if (window.innerWidth < 1024) {
+            sidebarOpen = false;
+            updateSidebarUI();
+          }
+        });
+      });
+    }
+
+    function renderDots() {
+      dotIndicators.innerHTML = SLIDES_META.map((item, idx) => {
+        const active = idx === currentSlide;
+        return `<button type="button" data-dot="${idx}" title="${idx + 1}. ${item.short}" class="h-2.5 rounded-full transition-all ${
+          active ? "w-7 bg-[#0F1E36]" : "w-2.5 bg-slate-300 hover:bg-[#B8893A]"
+        }"></button>`;
+      }).join("");
+
+      dotIndicators.querySelectorAll("button[data-dot]").forEach((btn) => {
+        btn.addEventListener("click", () => goToSlide(Number(btn.dataset.dot)));
+      });
+    }
+
+    function animateKPIs() {
+      document.querySelectorAll(".kpi-num").forEach((el) => {
+        const target = Number(el.dataset.target);
+        let current = 0;
+        const duration = 650;
+        const start = performance.now();
+        function tick(now) {
+          const progress = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          current = Math.round(eased * target);
+          el.textContent = current.toLocaleString("en-US");
+          if (progress < 1) {
+            requestAnimationFrame(tick);
+          } else {
+            el.textContent = target.toLocaleString("en-US");
+          }
+        }
+        requestAnimationFrame(tick);
+      });
+    }
+
+    function renderChart() {
+      const ctx = document.getElementById("evidenceChart");
+      if (!ctx || typeof Chart === "undefined") return;
+      if (evidenceChart) {
+        evidenceChart.destroy();
+        evidenceChart = null;
+      }
+
+      const captionEl = document.getElementById("chartCaption");
+      if (activeChartMode === "detainees") {
+        captionEl.textContent = "โจทย์หลักของกลุ่มกาสะลอง: จำนวนผู้ต้องขังระหว่างสอบสวนเพิ่มขึ้นต่อเนื่อง 3 ปี (ปี 2567 – 2569)";
+        evidenceChart = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: ["ปี 2567", "ปี 2568", "ปี 2569"],
+            datasets: [{
+              label: "ผู้ต้องขังระหว่างสอบสวน (คน)",
+              data: [20005, 22042, 23585],
+              backgroundColor: ["#2B4C78", "#1E3A5F", "#B8893A"],
+              borderRadius: 10,
+              maxBarThickness: 72
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 750 },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (c) => ` ${c.parsed.y.toLocaleString("en-US")} คน`
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: false,
+                min: 18000,
+                max: 25000,
+                ticks: {
+                  font: { family: "Bai Jamjuree", size: 13 },
+                  callback: (v) => v.toLocaleString("en-US")
+                },
+                grid: { color: "rgba(15, 30, 54, 0.08)" }
+              },
+              x: {
+                ticks: { font: { family: "Bai Jamjuree", size: 14, weight: "bold" } },
+                grid: { display: false }
+              }
+            }
+          }
+        });
+      } else {
+        captionEl.textContent = "สัดส่วนอุปสรรคการเข้าถึงสิทธิจากข้อมูลสำรวจของกลุ่มถอดบทเรียน (%)";
+        evidenceChart = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: [
+              "ไม่มีหลักประกันขอปล่อยชั่วคราว",
+              "ผู้เสียหายฉ้อโกงออนไลน์ (จากผู้ตอบ)",
+              "ไม่ทราบว่าตนมีสิทธิขอปล่อยชั่วคราว",
+              "ผู้เสียหายโกงออนไลน์ที่แจ้งความตำรวจ"
+            ],
+            datasets: [{
+              label: "ร้อยละ (%)",
+              data: [74.42, 59.7, 20.47, 12.3],
+              backgroundColor: ["#B8893A", "#1E3A5F", "#4A6B94", "#0F1E36"],
+              borderRadius: 8,
+              maxBarThickness: 38
+            }]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 750 },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (c) => ` ${c.parsed.x}%`
+                }
+              }
+            },
+            scales: {
+              x: {
+                min: 0,
+                max: 100,
+                ticks: {
+                  font: { family: "Bai Jamjuree", size: 13 },
+                  callback: (v) => `${v}%`
+                },
+                grid: { color: "rgba(15, 30, 54, 0.08)" }
+              },
+              y: {
+                ticks: { font: { family: "Bai Jamjuree", size: 13, weight: "600" } },
+                grid: { display: false }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function renderPillars() {
+      const listEl = document.getElementById("pillarList");
+      const detailEl = document.getElementById("pillarDetailCard");
+      listEl.innerHTML = PILLARS_DATA.map((p, idx) => {
+        const active = idx === activePillar;
+        return `
+          <button type="button" data-pillar="${idx}" class="w-full text-left px-4 py-3.5 rounded-xl border transition flex items-center gap-3.5 ${
+            active
+              ? "bg-[#0F1E36] text-white border-[#0F1E36] shadow-md"
+              : "bg-white text-[#182230] border-slate-200 hover:border-[#B8893A]"
+          }">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 ${
+              active ? "bg-[#D4A64E] text-[#0F1E36]" : "bg-[#F4F6FA] text-[#1E3A5F]"
+            }">${p.num}</span>
+            <span class="font-semibold text-sm sm:text-base flex-1">${p.title}</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 shrink-0 ${active ? "text-[#D4A64E]" : "text-slate-400"}"></i>
+          </button>
+        `;
+      }).join("");
+
+      const cur = PILLARS_DATA[activePillar];
+      detailEl.innerHTML = `
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F8F1E1] text-[#8E6520] text-xs font-bold mb-4">
+            <i data-lucide="${cur.icon}" class="w-4 h-4"></i>
+            <span>ประเด็นที่ ${cur.num}</span>
+          </div>
+          <h3 class="text-2xl font-bold text-[#0F1E36] mb-3">${cur.title}</h3>
+          <p class="text-base sm:text-lg text-[#1E3A5F] font-medium mb-5">${cur.summary}</p>
+          <div class="space-y-3">
+            ${cur.points.map((pt) => `
+              <div class="flex items-start gap-3 bg-[#F4F6FA] p-4 rounded-xl">
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-[#B8893A] shrink-0 mt-1"></i>
+                <p class="text-base text-[#182230]">${pt}</p>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+        <div class="mt-6 pt-4 border-t border-slate-200 flex items-center justify-between text-sm text-[#526072]">
+          <span>สาระสำคัญที่ ${activePillar + 1} จาก 6 ประเด็น</span>
+          <button type="button" id="nextPillarBtn" class="inline-flex items-center gap-1 font-bold text-[#1E3A5F] hover:text-[#B8893A] transition">
+            <span>ประเด็นถัดไป</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `;
+
+      listEl.querySelectorAll("button[data-pillar]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activePillar = Number(btn.dataset.pillar);
+          renderPillars();
+        });
+      });
+
+      const nextBtn = document.getElementById("nextPillarBtn");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          activePillar = (activePillar + 1) % PILLARS_DATA.length;
+          renderPillars();
+        });
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderVisits() {
+      const tabsEl = document.getElementById("visitTabs");
+      const boxEl = document.getElementById("visitDetailBox");
+
+      tabsEl.innerHTML = VISITS_DATA.map((v, idx) => {
+        const active = idx === activeVisit;
+        return `
+          <button type="button" data-visit="${idx}" class="text-left p-4 rounded-xl border transition ${
+            active
+              ? "bg-[#0F1E36] text-white border-[#0F1E36] shadow-md"
+              : "bg-[#F4F6FA] text-[#182230] border-slate-200 hover:border-[#B8893A]"
+          }">
+            <div class="text-xs font-bold ${active ? "text-[#D4A64E]" : "text-[#B8893A]"} mb-1">${v.date}</div>
+            <div class="font-bold text-sm sm:text-base">${v.place}</div>
+          </button>
+        `;
+      }).join("");
+
+      const cur = VISITS_DATA[activeVisit];
+      boxEl.innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-200">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-[#0F1E36] text-[#D4A64E] flex items-center justify-center shrink-0">
+              <i data-lucide="${cur.icon}" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-[#B8893A]">${cur.date} · ประเด็นศึกษา: ${cur.topic}</div>
+              <h3 class="text-xl sm:text-2xl font-bold text-[#0F1E36]">${cur.place}</h3>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div class="lg:col-span-5">
+            <button type="button" data-zoom-caption="${cur.place} (${cur.date})" class="zoom-img-btn block w-full h-full min-h-[220px] rounded-xl overflow-hidden border border-slate-200 shadow-sm relative group text-left">
+              <img src="${cur.photo}" alt="${cur.place}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-[#0F1E36]/80 text-white text-xs font-semibold">คลิกเพื่อขยาย</span>
+            </button>
+          </div>
+          <div class="lg:col-span-7 space-y-3">
+            ${cur.highlights.map((h, i) => `
+              <div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-sm flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-[#0F1E36] text-[#D4A64E] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+                <p class="text-sm sm:text-base text-[#182230]">${h}</p>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+
+      tabsEl.querySelectorAll("button[data-visit]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeVisit = Number(btn.dataset.visit);
+          renderVisits();
+        });
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderRiskTier(level) {
+      const data = RISK_TIERS[level];
+      const out = document.getElementById("riskTierOutput");
+      out.className = `rounded-xl p-4 border text-base text-[#182230] transition ${data.boxClass}`;
+      out.innerHTML = `<div class="font-bold text-[#0F1E36] mb-1">${data.title}</div><p>${data.text}</p>`;
+
+      document.querySelectorAll(".risk-tier-btn").forEach((btn) => {
+        const r = btn.dataset.risk;
+        const selected = r === level;
+        if (r === "green") {
+          btn.className = `risk-tier-btn px-4 py-2 rounded-xl text-sm font-bold transition ${selected ? "bg-emerald-600 text-white shadow-sm" : "bg-emerald-100 text-emerald-900 hover:bg-emerald-200"}`;
+        } else if (r === "yellow") {
+          btn.className = `risk-tier-btn px-4 py-2 rounded-xl text-sm font-bold transition ${selected ? "bg-amber-500 text-white shadow-sm" : "bg-amber-100 text-amber-900 hover:bg-amber-200"}`;
+        } else {
+          btn.className = `risk-tier-btn px-4 py-2 rounded-xl text-sm font-bold transition ${selected ? "bg-rose-600 text-white shadow-sm" : "bg-rose-100 text-rose-900 hover:bg-rose-200"}`;
+        }
+      });
+    }
+
+    function renderGroups() {
+      const tabsEl = document.getElementById("groupTabs");
+      const panelEl = document.getElementById("groupDetailPanel");
+
+      tabsEl.innerHTML = GROUPS_DATA.map((g, idx) => {
+        const active = idx === activeGroup;
+        return `
+          <button type="button" data-group="${idx}" class="px-4 py-2.5 rounded-xl font-semibold text-sm sm:text-base flex items-center gap-2 border transition ${
+            active
+              ? "bg-[#0F1E36] text-white border-[#0F1E36] shadow-md"
+              : "bg-white text-[#182230] border-slate-200 hover:border-[#B8893A]"
+          }">
+            <i data-lucide="${g.icon}" class="w-4 h-4 ${active ? "text-[#D4A64E]" : "text-[#1E3A5F]"}"></i>
+            <span>${g.name}</span>
+          </button>
+        `;
+      }).join("");
+
+      const cur = GROUPS_DATA[activeGroup];
+      panelEl.innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 mb-5 border-b border-slate-200">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#B8893A]">ผลงานกลุ่มที่ ${activeGroup + 1} · ${cur.name}</span>
+            <h3 class="text-2xl font-bold text-[#0F1E36] mt-0.5">${cur.project}</h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <a href="${cur.driveUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F4F6FA] text-[#0F1E36] border border-slate-300 font-bold text-sm hover:bg-slate-200 transition">
+              <i data-lucide="folder-open" class="w-4 h-4 text-[#B8893A]"></i>
+              <span>เอกสาร${cur.name} (Drive)</span>
+            </a>
+            ${cur.hasLiveLink ? `
+              <button type="button" id="groupJumpBrightBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#D4A64E] text-[#0F1E36] font-bold text-sm hover:bg-[#e3b965] transition">
+                <i data-lucide="monitor-play" class="w-4 h-4"></i>
+                <span>ดูหน้าเว็บจริง B-RIGHT</span>
+              </button>
+            ` : ""}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-[#F4F6FA] rounded-xl p-5 border-l-4 border-[#1E3A5F]">
+            <div class="text-sm font-bold text-[#1E3A5F] mb-2">โจทย์ปัญหาและข้อมูลรองรับ</div>
+            <p class="text-base text-[#182230]">${cur.problem}</p>
+            <div class="mt-4 pt-4 border-t border-slate-200">
+              <div class="text-xs font-bold text-[#B8893A] uppercase mb-1">ข้อควรพิจารณาในการนำไปพัฒนาต่อ</div>
+              <p class="text-sm text-[#526072]">${cur.next}</p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-3">
+            <div class="text-sm font-bold text-[#B8893A]">กลไกและข้อเสนอนวัตกรรมหลัก</div>
+            ${cur.solution.map((s, i) => `
+              <div class="flex items-start gap-3.5 bg-[#F4F6FA]/70 p-4 rounded-xl border border-slate-200/70">
+                <span class="w-7 h-7 rounded-lg bg-[#0F1E36] text-[#D4A64E] text-sm font-bold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+                <p class="text-base text-[#182230]">${s}</p>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+
+      tabsEl.querySelectorAll("button[data-group]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeGroup = Number(btn.dataset.group);
+          renderGroups();
+        });
+      });
+
+      const jumpBtn = document.getElementById("groupJumpBrightBtn");
+      if (jumpBtn) {
+        jumpBtn.addEventListener("click", () => goToSlide(7));
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderSynthesis(mode) {
+      const container = document.getElementById("synthesisContent");
+      const btnCommon = document.getElementById("synthesisTabCommon");
+      const btnBenefits = document.getElementById("synthesisTabBenefits");
+
+      if (mode === "common") {
+        btnCommon.className = "px-4 py-1.5 rounded-lg text-sm font-bold bg-[#0F1E36] text-white transition";
+        btnBenefits.className = "px-4 py-1.5 rounded-lg text-sm font-semibold text-[#526072] hover:text-[#0F1E36] transition";
+        container.innerHTML = SYNTHESIS_COMMON.map((item, i) => `
+          <div class="bg-[#F4F6FA] rounded-xl p-4 flex items-start gap-3.5 border border-slate-200/70">
+            <span class="w-8 h-8 rounded-lg bg-[#0F1E36] text-[#D4A64E] font-bold text-sm flex items-center justify-center shrink-0">${i + 1}</span>
+            <div>
+              <div class="font-bold text-[#0F1E36] text-base">${item.title}</div>
+              <p class="text-sm sm:text-base text-[#526072]">${item.body}</p>
+            </div>
+          </div>
+        `).join("");
+      } else {
+        btnBenefits.className = "px-4 py-1.5 rounded-lg text-sm font-bold bg-[#0F1E36] text-white transition";
+        btnCommon.className = "px-4 py-1.5 rounded-lg text-sm font-semibold text-[#526072] hover:text-[#0F1E36] transition";
+        container.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">` + SYNTHESIS_BENEFITS.map((item, i) => `
+          <div class="bg-[#F4F6FA] rounded-xl p-4 border-t-2 border-[#B8893A]">
+            <div class="font-bold text-[#0F1E36] text-base mb-1">${i + 1}. ${item.title}</div>
+            <p class="text-sm text-[#526072]">${item.body}</p>
+          </div>
+        `).join("") + `</div>`;
+      }
+    }
+
+    function renderRoadmap() {
+      const barEl = document.getElementById("roadmapStepsBar");
+      const detailEl = document.getElementById("roadmapStepDetail");
+
+      barEl.innerHTML = ROADMAP_STEPS.map((st, idx) => {
+        const active = idx === activeStep;
+        const passed = idx < activeStep;
+        return `
+          <button type="button" data-step="${idx}" class="text-left p-4 rounded-xl border transition flex flex-col justify-between ${
+            active
+              ? "bg-[#0F1E36] text-white border-[#0F1E36] shadow-md"
+              : passed
+                ? "bg-[#F8F1E1] text-[#0F1E36] border-[#D4A64E]/50"
+                : "bg-white text-[#182230] border-slate-200 hover:border-[#B8893A]"
+          }">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold ${active ? "text-[#D4A64E]" : "text-[#B8893A]"}">${st.step}</span>
+              <i data-lucide="${st.icon}" class="w-4 h-4 ${active ? "text-[#D4A64E]" : "text-[#1E3A5F]"}"></i>
+            </div>
+            <div class="font-bold text-sm sm:text-base">${st.title}</div>
+          </button>
+        `;
+      }).join("");
+
+      const cur = ROADMAP_STEPS[activeStep];
+      detailEl.innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 mb-5 border-b border-slate-200">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-[#0F1E36] text-[#D4A64E] flex items-center justify-center shrink-0">
+              <i data-lucide="${cur.icon}" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-[#B8893A]">${cur.step} จาก 5 ขั้นตอน</div>
+              <h3 class="text-2xl font-bold text-[#0F1E36]">${cur.title}</h3>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="prevStepInnerBtn" class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-[#F4F6FA] text-[#1E3A5F] hover:bg-slate-200 disabled:opacity-40" ${activeStep === 0 ? "disabled" : ""}>ขั้นก่อนหน้า</button>
+            <button type="button" id="nextStepInnerBtn" class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-[#0F1E36] text-white hover:bg-[#1E3A5F] disabled:opacity-40" ${activeStep === ROADMAP_STEPS.length - 1 ? "disabled" : ""}>ขั้นถัดไป</button>
+          </div>
+        </div>
+        <p class="text-lg text-[#182230] mb-5">${cur.desc}</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          ${cur.checklist.map((c) => `
+            <div class="bg-[#F4F6FA] rounded-xl p-4 flex items-start gap-3">
+              <i data-lucide="check-circle" class="w-5 h-5 text-[#B8893A] shrink-0 mt-0.5"></i>
+              <span class="text-base text-[#182230]">${c}</span>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+      barEl.querySelectorAll("button[data-step]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeStep = Number(btn.dataset.step);
+          renderRoadmap();
+        });
+      });
+
+      const prevBtn = document.getElementById("prevStepInnerBtn");
+      const nextBtn = document.getElementById("nextStepInnerBtn");
+      if (prevBtn) prevBtn.addEventListener("click", () => { if (activeStep > 0) { activeStep--; renderRoadmap(); } });
+      if (nextBtn) nextBtn.addEventListener("click", () => { if (activeStep < ROADMAP_STEPS.length - 1) { activeStep++; renderRoadmap(); } });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= totalSlides) return;
+      currentSlide = index;
+
+      slidePanels.forEach((panel, idx) => {
+        if (idx === currentSlide) {
+          panel.classList.add("active");
+          panel.scrollTop = 0;
+        } else {
+          panel.classList.remove("active");
+        }
+      });
+
+      const meta = SLIDES_META[currentSlide];
+      headerBadge.textContent = `${String(currentSlide + 1).padStart(2, "0")} / ${String(totalSlides).padStart(2, "0")}`;
+      headerTitle.textContent = meta.title;
+      notesText.textContent = (window.PRESENTER_DATA[currentSlide]?.captions.map(c=>c.text).join(" ") || meta.notes) + " " + (meta.notes.match(/\([^)]*\)$/)?.[0] || "");
+      Presenter.refresh(currentSlide);
+      topProgressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+
+      prevSlideBtn.disabled = currentSlide === 0;
+      nextSlideBtn.disabled = currentSlide === totalSlides - 1;
+
+      renderSidebarNav();
+      renderDots();
+
+      if (currentSlide === 1 && !kpiAnimated) {
+        kpiAnimated = true;
+        animateKPIs();
+      } else if (currentSlide === 1) {
+        animateKPIs();
+      }
+
+      if (currentSlide === 6) {
+        setTimeout(renderChart, 120);
+      }
+
+      if (voiceEnabled) {
+        speakCurrentSlide();
+      } else {
+        stopSpeech();
+        if (autoplayActive) scheduleAutoplayTimer();
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    const voiceBtn = document.getElementById("voiceBtn");
+    const voiceRateBtn = document.getElementById("voiceRateBtn");
+    const voiceToast = document.getElementById("voiceToast");
+    const voiceToastText = document.getElementById("voiceToastText");
+
+    function showVoiceToast(msg, autoHideMs = 0) {
+      voiceToastText.textContent = msg;
+      voiceToast.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      if (autoHideMs > 0) {
+        toastTimer = setTimeout(() => voiceToast.classList.add("hidden"), autoHideMs);
+      }
+    }
+
+    function hideVoiceToast() {
+      if (toastTimer) clearTimeout(toastTimer);
+      voiceToast.classList.add("hidden");
+    }
+
+    function getCleanSpeechText(idx) {
+      const raw = SLIDES_META[idx] ? SLIDES_META[idx].notes : "";
+      return raw.replace(/\(อ้างอิง:[^)]+\)/g, "").replace(/\(หน้า[^)]+\)/g, "").trim();
+    }
+
+    function pickThaiVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      return (
+        voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("th") && /google|premwadee|niwat|kanya/i.test(v.name)) ||
+        voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("th")) ||
+        null
+      );
+    }
+
+    function stopSpeech() { Presenter.stop(); }
+
+    function speakCurrentSlide() { Presenter.playSlide(currentSlide); }
+
+    function updateVoiceBtnUI() {
+      if (voiceEnabled) {
+        voiceBtn.innerHTML = `<i data-lucide="volume-2" class="w-4 h-4 text-[#D4A64E]"></i><span class="hidden sm:inline">กำลังบรรยาย</span>`;
+        voiceBtn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[#0F1E36] text-white border border-[#0F1E36] transition";
+      } else {
+        voiceBtn.innerHTML = `<i data-lucide="volume-2" class="w-4 h-4"></i><span class="hidden sm:inline">บรรยายเสียง</span>`;
+        voiceBtn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-[#1E3A5F] hover:bg-slate-100 border border-slate-200 transition";
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleVoice() { Presenter.togglePlayback(); }
+    function scheduleAutoplayTimer() { /* Presenter handles audio-driven transition. */ }
+    function toggleAutoplay() { Presenter.togglePlayback(); }
+
+    voiceBtn.addEventListener("click", toggleVoice);
+    voiceRateBtn.addEventListener("click", () => {
+      voiceRateIdx = (voiceRateIdx + 1) % VOICE_RATES.length;
+      voiceRateBtn.textContent = `${VOICE_RATES[voiceRateIdx].toFixed(2).replace(/0$/, "")}x`;
+      Presenter.rate();
+    });
+    if ("speechSynthesis" in window && typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
+      window.speechSynthesis.onvoiceschanged = () => { pickThaiVoice(); };
+    }
+
+    // Event bindings
+    document.getElementById("toggleSidebarBtn").addEventListener("click", () => {
+      sidebarOpen = !sidebarOpen;
+      updateSidebarUI();
+    });
+    document.getElementById("closeSidebarBtn").addEventListener("click", () => {
+      sidebarOpen = false;
+      updateSidebarUI();
+    });
+    document.getElementById("jumpBrightBtn").addEventListener("click", () => goToSlide(7));
+    document.getElementById("coverBrightBtn").addEventListener("click", () => goToSlide(7));
+    document.getElementById("startDeckBtn").addEventListener("click", () => Presenter.restart());
+    document.getElementById("restartDeckBtn").addEventListener("click", () => Presenter.restart());
+
+    prevSlideBtn.addEventListener("click", () => goToSlide(currentSlide - 1));
+    nextSlideBtn.addEventListener("click", () => goToSlide(currentSlide + 1));
+    autoplayBtn.addEventListener("click", toggleAutoplay);
+
+    document.getElementById("toggleNotesBtn").addEventListener("click", () => {
+      notesOpen = !notesOpen;
+      notesDrawer.classList.toggle("hidden", !notesOpen);
+    });
+    document.getElementById("closeNotesBtn").addEventListener("click", () => {
+      notesOpen = false;
+      notesDrawer.classList.add("hidden");
+    });
+
+    document.getElementById("fullscreenBtn").addEventListener("click", () => {
+      try {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen();
+        } else {
+          document.exitFullscreen();
+        }
+      } catch (e) {}
+    });
+
+    // Study visits view toggle
+    const visitCardsView = document.getElementById("visitCardsView");
+    const visitTableView = document.getElementById("visitTableView");
+    const visitViewCardsBtn = document.getElementById("visitViewCardsBtn");
+    const visitViewTableBtn = document.getElementById("visitViewTableBtn");
+
+    visitViewCardsBtn.addEventListener("click", () => {
+      visitCardsView.classList.remove("hidden");
+      visitTableView.classList.add("hidden");
+      visitViewCardsBtn.className = "px-4 py-1.5 rounded-lg text-sm font-semibold bg-[#0F1E36] text-white transition";
+      visitViewTableBtn.className = "px-4 py-1.5 rounded-lg text-sm font-semibold text-[#526072] hover:text-[#0F1E36] transition";
+    });
+    visitViewTableBtn.addEventListener("click", () => {
+      visitTableView.classList.remove("hidden");
+      visitCardsView.classList.add("hidden");
+      visitViewTableBtn.className = "px-4 py-1.5 rounded-lg text-sm font-semibold bg-[#0F1E36] text-white transition";
+      visitViewCardsBtn.className = "px-4 py-1.5 rounded-lg text-sm font-semibold text-[#526072] hover:text-[#0F1E36] transition";
+    });
+
+    // Chart mode toggle
+    const chartModeDetainees = document.getElementById("chartModeDetainees");
+    const chartModeGaps = document.getElementById("chartModeGaps");
+    chartModeDetainees.addEventListener("click", () => {
+      activeChartMode = "detainees";
+      chartModeDetainees.className = "px-4 py-1.5 rounded-lg text-sm font-semibold bg-[#0F1E36] text-white transition";
+      chartModeGaps.className = "px-4 py-1.5 rounded-lg text-sm font-semibold text-[#526072] hover:text-[#0F1E36] transition";
+      renderChart();
+    });
+    chartModeGaps.addEventListener("click", () => {
+      activeChartMode = "gaps";
+      chartModeGaps.className = "px-4 py-1.5 rounded-lg text-sm font-semibold bg-[#0F1E36] text-white transition";
+      chartModeDetainees.className = "px-4 py-1.5 rounded-lg text-sm font-semibold text-[#526072] hover:text-[#0F1E36] transition";
+      renderChart();
+    });
+
+    // B-RIGHT Showcase tabs
+    const brightTabLive = document.getElementById("brightTabLive");
+    const brightTabArch = document.getElementById("brightTabArch");
+    const brightTabPhotos = document.getElementById("brightTabPhotos");
+    const brightLivePane = document.getElementById("brightLivePane");
+    const brightArchPane = document.getElementById("brightArchPane");
+    const brightPhotosPane = document.getElementById("brightPhotosPane");
+
+    function setBrightTab(mode) {
+      const activeCls = "px-3.5 py-1.5 rounded-lg text-sm font-bold bg-[#D4A64E] text-[#0F1E36] transition";
+      const idleCls = "px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-200 hover:text-white transition";
+      [brightLivePane, brightArchPane, brightPhotosPane].forEach((el) => {
+        el.classList.add("hidden");
+        el.classList.remove("flex");
+      });
+      brightTabLive.className = idleCls;
+      brightTabArch.className = idleCls;
+      brightTabPhotos.className = idleCls;
+
+      if (mode === "live") {
+        brightLivePane.classList.remove("hidden");
+        brightLivePane.classList.add("flex");
+        brightTabLive.className = activeCls;
+      } else if (mode === "arch") {
+        brightArchPane.classList.remove("hidden");
+        brightArchPane.classList.add("flex");
+        brightTabArch.className = activeCls;
+      } else {
+        brightPhotosPane.classList.remove("hidden");
+        brightPhotosPane.classList.add("flex");
+        brightTabPhotos.className = activeCls;
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    brightTabLive.addEventListener("click", () => setBrightTab("live"));
+    brightTabArch.addEventListener("click", () => setBrightTab("arch"));
+    brightTabPhotos.addEventListener("click", () => setBrightTab("photos"));
+    document.getElementById("switchToArchQuickBtn").addEventListener("click", () => setBrightTab("arch"));
+    document.getElementById("reloadBrightFrameBtn").addEventListener("click", () => {
+      const iframe = document.getElementById("brightIframe");
+      iframe.src = "https://bandin1990.github.io/B-RIGHT/";
+    });
+
+    document.querySelectorAll(".risk-tier-btn").forEach((btn) => {
+      btn.addEventListener("click", () => renderRiskTier(btn.dataset.risk));
+    });
+
+    // Slide 9 Explorer vs One-Page toggle
+    const groupViewExplorerBtn = document.getElementById("groupViewExplorerBtn");
+    const groupViewOnepageBtn = document.getElementById("groupViewOnepageBtn");
+    const groupExplorerWrap = document.getElementById("groupExplorerWrap");
+    const groupOnepageWrap = document.getElementById("groupOnepageWrap");
+
+    groupViewExplorerBtn.addEventListener("click", () => {
+      groupExplorerWrap.classList.remove("hidden");
+      groupOnepageWrap.classList.add("hidden");
+      groupViewExplorerBtn.className = "px-3.5 py-1.5 rounded-lg text-sm font-bold bg-[#0F1E36] text-white transition";
+      groupViewOnepageBtn.className = "px-3.5 py-1.5 rounded-lg text-sm font-semibold text-[#526072] hover:text-[#0F1E36] transition";
+    });
+    groupViewOnepageBtn.addEventListener("click", () => {
+      groupOnepageWrap.classList.remove("hidden");
+      groupExplorerWrap.classList.add("hidden");
+      groupViewOnepageBtn.className = "px-3.5 py-1.5 rounded-lg text-sm font-bold bg-[#0F1E36] text-white transition";
+      groupViewExplorerBtn.className = "px-3.5 py-1.5 rounded-lg text-sm font-semibold text-[#526072] hover:text-[#0F1E36] transition";
+    });
+
+    // Synthesis tabs
+    document.getElementById("synthesisTabCommon").addEventListener("click", () => renderSynthesis("common"));
+    document.getElementById("synthesisTabBenefits").addEventListener("click", () => renderSynthesis("benefits"));
+
+    // Keyboard shortcuts
+    document.addEventListener("keydown", (e) => {
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+      if (e.key === "ArrowRight" || e.key === "PageDown") {
+        e.preventDefault();
+        goToSlide(currentSlide + 1);
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        e.preventDefault();
+        goToSlide(currentSlide - 1);
+      } else if (e.key === "v" || e.key === "V") {
+        toggleVoice();
+      } else if (e.key === "n" || e.key === "N") {
+        notesOpen = !notesOpen;
+        notesDrawer.classList.toggle("hidden", !notesOpen);
+      } else if (e.key === "m" || e.key === "M") {
+        sidebarOpen = !sidebarOpen;
+        updateSidebarUI();
+      } else if (e.key === "f" || e.key === "F") {
+        try {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+          else document.exitFullscreen();
+        } catch (err) {}
+      }
+    });
+
+
+    // Image Lightbox (delegated so dynamically rendered visit photos also zoom)
+    const imageLightbox = document.getElementById("imageLightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxCaption = document.getElementById("lightboxCaption");
+    const closeLightboxBtn = document.getElementById("closeLightboxBtn");
+
+    function closeLightbox() {
+      imageLightbox.classList.add("hidden");
+      lightboxImg.src = "";
+    }
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest(".zoom-img-btn");
+      if (!btn) return;
+      const src = btn.getAttribute("data-zoom-src") || (btn.querySelector("img") && btn.querySelector("img").src);
+      const cap = btn.getAttribute("data-zoom-caption") || "";
+      if (src) {
+        lightboxImg.src = src;
+        lightboxCaption.textContent = cap;
+        imageLightbox.classList.remove("hidden");
+        if (window.lucide) lucide.createIcons();
+      }
+    });
+
+    closeLightboxBtn.addEventListener("click", closeLightbox);
+    imageLightbox.addEventListener("click", (e) => {
+      if (e.target === imageLightbox) closeLightbox();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !imageLightbox.classList.contains("hidden")) {
+        closeLightbox();
+      }
+    });
+
+    // Initialize all interactive views
+    activeGroup = 0;
+    updateSidebarUI();
+    renderPillars();
+    renderVisits();
+    renderRiskTier("green");
+    renderGroups();
+    renderSynthesis("common");
+    renderRoadmap();
+    Presenter.init();
+    goToSlide(0);
+    let presenterWasNarrow = window.innerWidth < 1024;
+    const presenterSyncWidth = () => {const narrow = window.innerWidth < 1024; if (narrow !== presenterWasNarrow) {sidebarOpen = !narrow; presenterWasNarrow=narrow; updateSidebarUI();}};
+    if (window.innerWidth < 1024) {sidebarOpen=false;updateSidebarUI();}
+    window.addEventListener("resize",presenterSyncWidth); requestAnimationFrame(presenterSyncWidth);
+  </script>
+</body>
+</html>

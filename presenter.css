@@ -1,0 +1,57 @@
+
+/* Compact transparent speaking avatar; no caption panel. */
+#stageViewport{isolation:isolate}
+#presenterDock{position:absolute;right:14px;bottom:10px;width:clamp(138px,15vw,208px);z-index:19;display:flex;flex-direction:column;align-items:center;gap:1px;pointer-events:none;touch-action:none;--mouth:.05;--mouth-opacity:0}
+#presenterDock[hidden]{display:none!important}
+#presenterAvatar{width:100%;aspect-ratio:320/427;position:relative;transform-origin:bottom center;filter:drop-shadow(0 5px 7px #07172755);pointer-events:auto;cursor:grab;touch-action:none}
+#presenterAvatar:active{cursor:grabbing}
+#presenterAvatar img,#presenterAvatar svg{width:100%;height:100%;display:block;position:absolute;inset:0;pointer-events:none}
+#presenterAvatar img{object-fit:contain;user-select:none;-webkit-user-drag:none}
+#presenterLip{transform-origin:164px 156px;transform:scaleY(var(--mouth,.05));opacity:var(--mouth-opacity,0);transition:opacity .06s}
+#presenterDock.speaking #presenterAvatar{animation:presenterSway 4.6s ease-in-out infinite;will-change:transform}
+#presenterEyeBlink{opacity:0}
+#presenterDock.speaking #presenterEyeBlink{animation:presenterBlink 5.9s infinite}
+#presenterControls{display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:auto;margin-top:-5px;opacity:.78;transition:opacity .15s}
+#presenterDock:hover #presenterControls,#presenterDock:focus-within #presenterControls{opacity:1}
+.presenter-only-icon{display:grid;place-items:center;width:32px;height:32px;background:#10233fe8;color:#fff;border:1px solid #d4a64e8c;border-radius:50%;cursor:pointer;box-shadow:0 2px 8px #09132444;line-height:1!important}
+.presenter-only-icon:hover,.presenter-only-icon:focus-visible{background:#1e3a5f;outline:2px solid #d4a64e}
+#presenterPlay{background:#d4a64e;color:#10233f;border-color:#f5d797;width:38px;height:38px;font-size:16px}
+#presenterToggle{align-items:center;justify-content:center;padding:7px;border-radius:9px;border:1px solid #d4a64e70;color:#1e3a5f;background:#fff;cursor:pointer;font-size:12px;font-weight:700;white-space:nowrap}
+#presenterToggle[aria-pressed=true]{background:#f8f1e1;border-color:#d4a64e}
+#presenterStatus{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@keyframes presenterSway{0%,100%{transform:translateY(0) rotate(-.7deg)}23%{transform:translateY(-2px) rotate(.6deg)}53%{transform:translateY(-4px) rotate(1.1deg)}78%{transform:translateY(-1px) rotate(-.3deg)}}
+@keyframes presenterBlink{0%,45%,48%,100%{opacity:0}46%,47%{opacity:.92}}
+@media(max-width:1023px){#sidebar{position:fixed!important;left:0;top:0;bottom:0;height:100%;max-width:85vw;box-shadow:8px 0 22px #04102233}#sidebar.w-0{width:0!important;visibility:hidden;box-shadow:none}#sidebar.w-72{width:min(18rem,85vw)!important;visibility:visible}#stageViewport{width:100%}#presenterDock{width:clamp(98px,20vw,145px);bottom:7px;right:8px}}
+@media(max-width:480px){#presenterDock{width:112px;right:6px;bottom:7px}#presenterControls{gap:3px}.presenter-only-icon{width:27px;height:27px}#presenterPlay{width:31px;height:31px;font-size:13px}#presenterToggle{padding:6px;font-size:11px}header{gap:5px!important;padding-left:6px!important;padding-right:6px!important}header>div:first-child{gap:3px!important}#headerTitle{display:none}}
+@media(prefers-reduced-motion:reduce){#presenterAvatar,#presenterEyeBlink{animation:none!important}}
+
+
+#presenterAvatar {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 2px solid #d4b67c;
+  background: radial-gradient(ellipse at 46% 32%, #fffbeb, #e9d9bd 72%, #cbb992);
+}
+.presenter-portrait {
+  position: absolute;
+  width: 84%;
+  aspect-ratio: 320 / 427;
+  left: 8%;
+  top: 3%;
+}
+#presenterDock.speaking #presenterAvatar { animation: none }
+#presenterControls { margin-top: 3px }
+#presenterLipSprite {
+  position: absolute;
+  left: 40.625%;
+  top: 32.318501%;
+  width: 20.9375%;
+  height: 9.836066%;
+}
+#presenterLipSprite, #presenterLipSprite span {
+  background: url("images/presenter-mouth-frames.png") 0% 0% / 900% 100% no-repeat;
+  pointer-events: none;
+}
+#presenterLipSprite span { position: absolute; inset: 0; opacity: 0 }

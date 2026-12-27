@@ -1,0 +1,58 @@
+
+/* Single continuous playback controller. One click plays through all remaining slides. */
+const Presenter=(()=>{
+ let audio,dock,toggle,playBtn,status,avatar,serial=0,raf=0,active=-1,pausedSlide=-1,loadedSlide=-1,finished=false,advanceTimer=null,started=false,fallbackUtter=null,drag=null,smoothMouth=0,lastMouthAt=0,lastMouthFrame=-1;
+ const data=()=>window.PRESENTER_DATA||[];
+ function mark(s){status.textContent=s}
+ function setMouth(frame){
+   if(frame===lastMouthFrame)return;
+   lastMouthFrame=frame;
+   const mouth=document.getElementById('presenterLipSprite');
+   const lower=Math.floor(frame), upper=Math.min(8,lower+1);
+   mouth.style.backgroundPosition=(lower*12.5)+'% 0%';
+   mouth.firstElementChild.style.backgroundPosition=(upper*12.5)+'% 0%';
+   mouth.firstElementChild.style.opacity=String(frame-lower);
+ }
+ function animate(on){dock.classList.toggle('speaking',on);if(!on){smoothMouth=0;lastMouthAt=0;setMouth(0)}}
+ function ui(){const on=voiceEnabled&&autoplayActive;playBtn.textContent=on?'Ⅱ':'▶';playBtn.title=on?'พักการบรรยาย':'เล่นบรรยายต่อเนื่อง';playBtn.setAttribute('aria-label',playBtn.title);updateVoiceBtnUI();autoplayBtn.innerHTML=on?'<i data-lucide="pause" class="w-4 h-4"></i><span class="hidden sm:inline">พักบรรยาย</span>':'<i data-lucide="play" class="w-4 h-4"></i><span class="hidden sm:inline">เล่นต่อเนื่อง</span>';autoplayBtn.classList.toggle('bg-[#0F1E36]',on);autoplayBtn.classList.toggle('text-white',on);autoplayBtn.setAttribute('aria-pressed',String(on));if(window.lucide)lucide.createIcons();}
+ function flags(on){voiceEnabled=on;autoplayActive=on;if(!on)animate(false);ui()}
+ function clear(){if(advanceTimer)clearTimeout(advanceTimer);advanceTimer=null;if(autoplayTimer)clearTimeout(autoplayTimer);autoplayTimer=null;cancelAnimationFrame(raf);serial++;if(fallbackUtter){try{window.speechSynthesis.cancel()}catch(e){}fallbackUtter=null}}
+ function refresh(i){active=i;finished=false;mark('สไลด์ '+(i+1)+' จาก '+totalSlides)}
+ function stop(){clear();if(audio){audio.pause();if(loadedSlide!==currentSlide){loadedSlide=-1;pausedSlide=-1;try{audio.currentTime=0}catch(e){}}}animate(false)}
+ function end(i,id){if(id!==serial)return;animate(false);if(voiceEnabled&&autoplayActive&&currentSlide===i){if(i<totalSlides-1){advanceTimer=setTimeout(()=>{if(serial===id&&voiceEnabled&&autoplayActive)goToSlide(i+1)},650)}else{finished=true;pausedSlide=-1;flags(false);mark('จบการบรรยายทั้ง 12 สไลด์')}}}
+ function tick(id){
+   if(id!==serial||audio.paused||audio.ended)return;
+   const track=data()[loadedSlide];
+   if(!track)return;
+   const sample=audio.currentTime*(track.mouthHz||20);
+   const index=Math.floor(sample), mix=sample-index;
+   const target=(track.mouth[index]||0)*(1-mix)+(track.mouth[index+1]||0)*mix;
+   const now=performance.now();
+   const elapsed=lastMouthAt?Math.min(100,now-lastMouthAt):16;
+   lastMouthAt=now;
+   const response=target>smoothMouth?25:38;
+   smoothMouth+=(target-smoothMouth)*(1-Math.exp(-elapsed*audio.playbackRate/response));
+   setMouth(smoothMouth<.012?0:Math.min(8,smoothMouth*8));
+   raf=requestAnimationFrame(()=>tick(id));
+ }
+ function fail(i,id){if(id!==serial)return;animate(false);flags(false);mark('ไม่สามารถเล่นเสียงได้ โปรดแตกไฟล์ ZIP ให้ครบและกดเล่นอีกครั้ง')}
+ function playSlide(i,resume=false){if(!voiceEnabled||!autoplayActive)return;clear();active=i;audio.pause();animate(false);const d=data()[i],id=serial;if(!d){flags(false);return}const reuse=resume&&loadedSlide===i&&!audio.ended&&audio.src;
+ if(!reuse){audio.src='narration/'+d.file;loadedSlide=i;pausedSlide=-1;try{audio.currentTime=0}catch(e){}}
+ audio.playbackRate=VOICE_RATES[voiceRateIdx];audio.onplaying=()=>{if(id!==serial)return;started=true;animate(true);mark('กำลังบรรยายสไลด์ '+(i+1));cancelAnimationFrame(raf);tick(id)};audio.onended=()=>end(i,id);audio.onerror=()=>fail(i,id);
+ audio.play().catch(()=>fail(i,id));}
+ function pause(){if(!voiceEnabled&&!autoplayActive)return;pausedSlide=loadedSlide;clear();audio.pause();flags(false);mark('พักการบรรยาย')}
+ function start(){if(finished){restart();return}flags(true);playSlide(currentSlide,pausedSlide===currentSlide)}
+ function togglePlayback(){if(voiceEnabled&&autoplayActive)pause();else start()}
+ function restart(){clear();audio.pause();loadedSlide=-1;pausedSlide=-1;finished=false;flags(true);goToSlide(0)}
+ function rate(){audio.playbackRate=VOICE_RATES[voiceRateIdx]}
+ function sync(){if(playBtn)ui()}
+ function setHidden(){dock.hidden=!dock.hidden;toggle.setAttribute('aria-pressed',String(!dock.hidden))}
+ function init(){audio=document.getElementById('presenterAudio');dock=document.getElementById('presenterDock');toggle=document.getElementById('presenterToggle');playBtn=document.getElementById('presenterPlay');status=document.getElementById('presenterStatus');avatar=document.getElementById('presenterAvatar');
+ playBtn.addEventListener('click',togglePlayback);document.getElementById('presenterReplay').addEventListener('click',restart);document.getElementById('presenterHide').addEventListener('click',setHidden);toggle.addEventListener('click',setHidden);
+ avatar.addEventListener('pointerdown',e=>{if(e.button!==0)return;const parent=dock.offsetParent.getBoundingClientRect(),r=dock.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,left:r.left-parent.left,top:r.top-parent.top};avatar.setPointerCapture(e.pointerId)});
+ avatar.addEventListener('pointermove',e=>{if(!drag)return;const p=dock.offsetParent.getBoundingClientRect();const left=Math.min(Math.max(0,drag.left+e.clientX-drag.x),Math.max(0,p.width-dock.offsetWidth));const top=Math.min(Math.max(0,drag.top+e.clientY-drag.y),Math.max(0,p.height-dock.offsetHeight));dock.style.left=left+'px';dock.style.top=top+'px';dock.style.right='auto';dock.style.bottom='auto'});
+ for(const ev of ['pointerup','pointercancel','lostpointercapture'])avatar.addEventListener(ev,()=>drag=null);
+ window.addEventListener('resize',()=>{if(!drag){dock.style.left='';dock.style.top='';dock.style.right='';dock.style.bottom=''}});
+ ui();}
+ return{init,refresh,stop,playSlide,pause,start,togglePlayback,restart,rate,sync};
+})();
