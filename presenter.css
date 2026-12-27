@@ -55,3 +55,32 @@
   pointer-events: none;
 }
 #presenterLipSprite span { position: absolute; inset: 0; opacity: 0 }
+
+.cover-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.cover-intro > :first-child { margin-bottom: 0 }
+.cover-qr {
+  flex: none;
+  width: clamp(116px, 12vw, 164px);
+  display: grid;
+  justify-items: center;
+  gap: .25rem;
+  color: white;
+  font-size: .85rem;
+  font-weight: 600;
+}
+.cover-qr img { display: block; width: 100%; height: auto; border-radius: 5px }
+.cover-qr:focus-visible { outline: 3px solid #f2d28b; outline-offset: 4px }
+@media (max-width: 480px) {
+  .cover-intro { gap: .6rem }
+  .cover-qr { width: 116px; font-size: .75rem }
+}
+@media (max-width: 640px) {
+  .cover-intro { justify-content: flex-start }
+  .cover-qr { order: -1 }
+}
