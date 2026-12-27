@@ -56,6 +56,7 @@ const Presenter=(()=>{
      panel.querySelector('.narrated')?.classList.remove('narrated');
      if(index === undefined){
        document.getElementById(target).click();
+       if(target.startsWith('brightTab')) panel.scrollTop = 0;
        continue;
      }
      if(target === '#visitTabs' && visitCardsView.classList.contains('hidden')) visitViewCardsBtn.click();

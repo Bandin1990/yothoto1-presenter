@@ -139,7 +139,7 @@
       background: #FFFFFF;
     }
   </style>
-<link rel="stylesheet" href="presenter.css?v=5" />
+<link rel="stylesheet" href="presenter.css?v=6" />
 </head>
 <body class="flex h-screen w-screen overflow-hidden select-none">
 
@@ -171,7 +171,7 @@
   </aside>
 
   <!-- Main Presentation Stage -->
-  <div class="flex-1 flex flex-col h-full min-w-0 bg-[#F4F6FA] relative">
+  <div class="flex-1 flex flex-col h-full min-w-0 deck-column bg-[#F4F6FA] relative">
 
     <!-- Top Minimal Progress Rail -->
     <div class="h-1.5 w-full bg-[#0F1E36]/15 shrink-0 relative z-30">
@@ -511,9 +511,8 @@
 
       <!-- SLIDE 6: 5 SHARED PRINCIPLES FROM STUDY VISITS -->
       <section class="slide-panel absolute inset-0 flex-col bg-[#F4F6FA] overflow-y-auto slide-scroll px-6 md:px-12 lg:px-16 py-8" data-slide="5">
-        <div class="w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div class="lg:col-span-7 space-y-5">
-            <div class="anim-stagger delay-1">
+        <div class="findings-layout w-full">
+          <div class="wide-heading anim-stagger delay-1">
               <span class="text-sm font-bold tracking-wide text-[#B8893A] uppercase">05 · ข้อสรุปจากการศึกษาดูงาน</span>
               <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F1E36] mt-1">
                 5 หลักร่วมจากพื้นที่จริง สู่การออกแบบงานยุติธรรมทั้งระบบ
@@ -522,6 +521,7 @@
                 หน่วยงานที่ศึกษาดูงานมีภารกิจต่างกัน แต่ใช้หลักบริหารร่วมกันที่ยืนยันว่าต้องออกแบบควบคู่ทั้งเทคโนโลยี กระบวนงาน บุคลากร และการคุ้มครองสิทธิ
               </p>
             </div>
+          <div class="lg:col-span-7 space-y-5">
 
             <div class="space-y-3">
               <div class="anim-stagger delay-1 card-elevated p-4 flex items-start gap-4">
@@ -846,7 +846,15 @@
 
       <!-- SLIDE 10: COMMON FINDINGS & 6 BENEFITS -->
       <section class="slide-panel absolute inset-0 flex-col bg-white overflow-y-auto slide-scroll px-6 md:px-12 lg:px-16 py-8" data-slide="9">
-        <div class="w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="findings-layout w-full">
+          <div class="wide-heading anim-stagger delay-1 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div>
+                <span class="text-sm font-bold tracking-wide text-[#B8893A] uppercase">09 · ข้อค้นพบร่วมและประโยชน์ที่ได้รับ</span>
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F1E36] mt-1">
+                  องค์ประกอบร่วม 5 ด้าน และประโยชน์หลัก 6 ประการ
+                </h2>
+              </div>
+            </div>
           <div class="lg:col-span-5 anim-stagger delay-2 order-2 lg:order-1 space-y-4">
             <button type="button" data-zoom-caption="การทำงานเป็นทีมและกิจกรรมถอดบทเรียน กลุ่มที่ 2 (กลุ่มกาสะลอง)" class="zoom-img-btn group relative block w-full rounded-2xl overflow-hidden shadow-lg border border-slate-200 aspect-[16/10] text-left">
               <img src="images/group2_workshop.jpg" alt="การทำงานกลุ่มถอดบทเรียน ยธต. 1" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
@@ -859,14 +867,6 @@
           </div>
 
           <div class="lg:col-span-7 space-y-5 order-1 lg:order-2">
-            <div class="anim-stagger delay-1 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-              <div>
-                <span class="text-sm font-bold tracking-wide text-[#B8893A] uppercase">09 · ข้อค้นพบร่วมและประโยชน์ที่ได้รับ</span>
-                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F1E36] mt-1">
-                  องค์ประกอบร่วม 5 ด้าน และประโยชน์หลัก 6 ประการ
-                </h2>
-              </div>
-            </div>
 
             <div class="inline-flex rounded-xl bg-[#F4F6FA] p-1 border border-slate-200">
               <button id="synthesisTabCommon" type="button" class="px-4 py-1.5 rounded-lg text-sm font-bold bg-[#0F1E36] text-white transition">องค์ประกอบร่วม 5 ด้าน</button>
@@ -1045,8 +1045,8 @@
     </div>
   </div>
 
-  <script src="narration/presenter-data.js?v=4"></script>
-  <script src="presenter.js?v=5"></script>
+  <script src="narration/presenter-data.js?v=6"></script>
+  <script src="presenter.js?v=6"></script>
   <script>
     const SLIDES_META = [
       {
